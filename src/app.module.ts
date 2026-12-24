@@ -7,7 +7,9 @@ import { AppService } from './app.service.js';
 import { validate } from './config/env.validation.js';
 import { DatabaseModule } from './database/database.module.js';
 import { GameModule } from './game/game.module.js';
+import { HealthModule } from './health/health.module.js';
 import { QueueModule } from './queue/queue.module.js';
+import { RedisModule } from './redis/redis.module.js';
 
 @Module({
   imports: [
@@ -17,7 +19,9 @@ import { QueueModule } from './queue/queue.module.js';
       validate,
     }),
     DatabaseModule,
+    RedisModule,
     QueueModule,
+    HealthModule,
     GameModule,
   ],
   controllers: [AppController],

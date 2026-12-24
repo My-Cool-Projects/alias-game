@@ -29,8 +29,8 @@ export function configureApp(app: INestApplication): void {
     maxAge: 600,
   });
 
-  // REST routes are served as /api/v1/...
-  app.setGlobalPrefix('api');
+  // REST routes are served as /api/v1/...; the probes stay at /health and /ready.
+  app.setGlobalPrefix('api', { exclude: ['health', 'ready'] });
   app.enableVersioning({ type: VersioningType.URI, defaultVersion: '1' });
 }
 
