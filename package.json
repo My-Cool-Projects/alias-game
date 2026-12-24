@@ -1,10 +1,23 @@
 {
   "name": "alias-game-backend",
   "version": "0.0.1",
-  "description": "",
-  "author": "",
+  "description": "Backend for Alias Online, a real-time multiplayer word-guessing game for two teams.",
+  "author": "DarkL0rdd",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "AGPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/My-Cool-Projects/alias-game-backend.git"
+  },
+  "bugs": {
+    "url": "https://github.com/My-Cool-Projects/alias-game-backend/issues"
+  },
+  "homepage": "https://github.com/My-Cool-Projects/alias-game-backend#readme",
+  "engines": {
+    "node": ">=24.11.0",
+    "npm": ">=11.6.0"
+  },
+  "packageManager": "npm@11.6.2",
   "type": "module",
   "scripts": {
     "build": "nest build",
