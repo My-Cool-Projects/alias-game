@@ -9,7 +9,7 @@ import { AppModule } from './../src/app.module.js';
 import { configureApp, configureWebSockets } from './../src/app.setup.js';
 import { GAME_NAMESPACE, GameGateway } from './../src/game/game.gateway.js';
 
-// Needs a running Redis (npm run docker:local:up). Matches CORS_ORIGINS in vitest.config.e2e.ts.
+// Redis comes from Testcontainers. Matches CORS_ORIGINS in vitest.config.e2e.ts.
 const ALLOWED_ORIGIN = 'http://localhost:5173';
 
 async function startApp(): Promise<{ app: INestApplication; url: string }> {

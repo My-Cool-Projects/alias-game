@@ -5,10 +5,15 @@ export default defineConfig({
   test: {
     globals: true,
     root: './',
-    // Decorators (class-transformer, Nest DI) need the Reflect metadata API.
-    setupFiles: ['reflect-metadata'],
+    // Starts PostgreSQL and Redis in Docker (Testcontainers) once per run.
+    globalSetup: ['./test/setup/containers.global-setup.ts'],
+    // Decorators (class-transformer, Nest DI) need the Reflect metadata API;
+    // containers.env.ts points the app at the containers.
+    setupFiles: ['reflect-metadata', './test/setup/containers.env.ts'],
     // Read by ConfigModule when AppModule is imported, before any test code runs.
     env: { CORS_ORIGINS: 'http://localhost:5173' },
     include: ['**/*.e2e-spec.ts'],
+    // Starting the containers and pulling images the first time takes a while.
+    hookTimeout: 120_000,
   },
 });
