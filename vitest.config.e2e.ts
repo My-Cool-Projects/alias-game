@@ -7,6 +7,8 @@ export default defineConfig({
     root: './',
     // Decorators (class-transformer, Nest DI) need the Reflect metadata API.
     setupFiles: ['reflect-metadata'],
+    // Read by ConfigModule when AppModule is imported, before any test code runs.
+    env: { CORS_ORIGINS: 'http://localhost:5173' },
     include: ['**/*.e2e-spec.ts'],
   },
 });
