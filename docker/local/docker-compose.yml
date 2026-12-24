@@ -24,8 +24,9 @@ services:
   redis:
     image: redis:8-alpine
     restart: unless-stopped
-    # Local only: no password, data kept between restarts (append-only file).
-    command: ['redis-server', '--appendonly', 'yes']
+    # Local only: no password. Append-only file keeps data between restarts;
+    # noeviction is required by BullMQ (evicted keys would lose jobs).
+    command: ['redis-server', '--appendonly', 'yes', '--maxmemory-policy', 'noeviction']
     ports:
       # Bound to localhost only: Redis is not reachable from the network.
       - '127.0.0.1:${REDIS_PORT:-6379}:6379'
