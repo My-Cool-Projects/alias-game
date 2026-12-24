@@ -19,6 +19,9 @@ describe('validate', () => {
     expect(config.DATABASE_PORT).toBe(5432);
     expect(config.DATABASE_SSL).toBe(false);
     expect(config.DATABASE_POOL_SIZE).toBe(10);
+    expect(config.REDIS_HOST).toBe('localhost');
+    expect(config.REDIS_PORT).toBe(6379);
+    expect(config.REDIS_PASSWORD).toBeUndefined();
   });
 
   it('converts numeric strings to numbers', () => {
@@ -81,5 +84,13 @@ describe('validate', () => {
 
   it('rejects a pool size of zero', () => {
     expect(() => validate({ ...required, DATABASE_POOL_SIZE: '0' })).toThrow(/DATABASE_POOL_SIZE/);
+  });
+
+  it('treats an empty REDIS_PASSWORD as not set', () => {
+    expect(validate({ ...required, REDIS_PASSWORD: '' }).REDIS_PASSWORD).toBeUndefined();
+  });
+
+  it('rejects an invalid REDIS_PORT', () => {
+    expect(() => validate({ ...required, REDIS_PORT: '0' })).toThrow(/REDIS_PORT/);
   });
 });
