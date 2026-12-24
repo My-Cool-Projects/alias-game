@@ -1,6 +1,7 @@
 import { plainToInstance, Transform, Type } from 'class-transformer';
 import {
   IsArray,
+  IsBoolean,
   IsEnum,
   IsInt,
   Matches,
@@ -20,6 +21,13 @@ const toList = ({ value }: { value: unknown }): unknown =>
         .map((item) => item.trim())
         .filter((item) => item.length > 0)
     : value;
+
+// Only the literal strings "true" and "false" are accepted; anything else fails validation.
+const toBoolean = ({ value }: { value: unknown }): unknown => {
+  if (value === 'true') return true;
+  if (value === 'false') return false;
+  return value;
+};
 
 export enum Environment {
   Development = 'development',
@@ -53,6 +61,11 @@ export class EnvironmentVariables {
     message: 'each value in CORS_ORIGINS must be an origin like https://example.com[:port]',
   })
   CORS_ORIGINS: string[] = [];
+
+  /** Serves Swagger UI at /docs and the OpenAPI document at /docs-json. Keep false in production. */
+  @Transform(toBoolean)
+  @IsBoolean()
+  SWAGGER_ENABLED: boolean = false;
 }
 
 function formatErrors(errors: ValidationError[]): string {
