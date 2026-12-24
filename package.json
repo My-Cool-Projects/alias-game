@@ -24,7 +24,14 @@
     "format:check": "prettier --check \"src/**/*.ts\" \"test/**/*.ts\"",
     "typecheck": "tsc --noEmit",
     "docker:local:up": "docker compose --env-file .env -f docker/local/docker-compose.yml up -d --wait",
-    "docker:local:down": "docker compose --env-file .env -f docker/local/docker-compose.yml down"
+    "docker:local:down": "docker compose --env-file .env -f docker/local/docker-compose.yml down",
+    "typeorm": "node --env-file-if-exists=.env ./node_modules/typeorm/cli.js",
+    "migration:create": "typeorm migration:create",
+    "migration:generate": "npm run build && npm run typeorm -- migration:generate -d dist/database/data-source.js",
+    "migration:run": "npm run build && npm run migration:run:prod",
+    "migration:run:prod": "npm run typeorm -- migration:run -d dist/database/data-source.js",
+    "migration:revert": "npm run build && npm run typeorm -- migration:revert -d dist/database/data-source.js",
+    "migration:show": "npm run build && npm run typeorm -- migration:show -d dist/database/data-source.js"
   },
   "dependencies": {
     "@nestjs/bullmq": "^12.1.0",
