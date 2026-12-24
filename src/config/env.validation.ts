@@ -4,6 +4,8 @@ import {
   IsBoolean,
   IsEnum,
   IsInt,
+  IsNotEmpty,
+  IsString,
   Matches,
   Max,
   Min,
@@ -66,6 +68,40 @@ export class EnvironmentVariables {
   @Transform(toBoolean)
   @IsBoolean()
   SWAGGER_ENABLED: boolean = false;
+
+  @IsString()
+  @IsNotEmpty()
+  DATABASE_HOST: string = 'localhost';
+
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(65535)
+  DATABASE_PORT: number = 5432;
+
+  @IsString()
+  @IsNotEmpty()
+  DATABASE_USER: string;
+
+  @IsString()
+  @IsNotEmpty()
+  DATABASE_PASSWORD: string;
+
+  @IsString()
+  @IsNotEmpty()
+  DATABASE_NAME: string;
+
+  /** TLS to PostgreSQL; enable for managed databases outside the local network. */
+  @Transform(toBoolean)
+  @IsBoolean()
+  DATABASE_SSL: boolean = false;
+
+  /** Maximum connections in the pool of one application instance. */
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(100)
+  DATABASE_POOL_SIZE: number = 10;
 }
 
 function formatErrors(errors: ValidationError[]): string {

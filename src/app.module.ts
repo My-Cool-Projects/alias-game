@@ -5,6 +5,7 @@ import { APP_PIPE } from '@nestjs/core';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { validate } from './config/env.validation.js';
+import { DatabaseModule } from './database/database.module.js';
 
 @Module({
   imports: [
@@ -13,6 +14,7 @@ import { validate } from './config/env.validation.js';
       cache: true,
       validate,
     }),
+    DatabaseModule,
   ],
   controllers: [AppController],
   providers: [
