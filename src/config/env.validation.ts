@@ -5,6 +5,7 @@ import {
   IsEnum,
   IsInt,
   IsNotEmpty,
+  IsOptional,
   IsString,
   Matches,
   Max,
@@ -30,6 +31,10 @@ const toBoolean = ({ value }: { value: unknown }): unknown => {
   if (value === 'false') return false;
   return value;
 };
+
+// An empty value (VAR=) means "not set".
+const emptyToUndefined = ({ value }: { value: unknown }): unknown =>
+  value === '' ? undefined : value;
 
 export enum Environment {
   Development = 'development',
@@ -102,6 +107,22 @@ export class EnvironmentVariables {
   @Min(1)
   @Max(100)
   DATABASE_POOL_SIZE: number = 10;
+
+  @IsString()
+  @IsNotEmpty()
+  REDIS_HOST: string = 'localhost';
+
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(65535)
+  REDIS_PORT: number = 6379;
+
+  /** Optional: the local Redis runs without a password. Set it everywhere else. */
+  @Transform(emptyToUndefined)
+  @IsOptional()
+  @IsString()
+  REDIS_PASSWORD?: string;
 }
 
 function formatErrors(errors: ValidationError[]): string {

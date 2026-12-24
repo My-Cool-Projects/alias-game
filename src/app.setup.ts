@@ -2,6 +2,8 @@ import { INestApplication, VersioningType } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
 import { EnvironmentVariables } from './config/env.validation.js';
+import { buildRedisOptions } from './redis/redis.options.js';
+import { RedisIoAdapter } from './websockets/redis-io.adapter.js';
 
 /**
  * HTTP setup shared by main.ts and e2e tests, so tests hit the same routes
@@ -30,4 +32,24 @@ export function configureApp(app: INestApplication): void {
   // REST routes are served as /api/v1/...
   app.setGlobalPrefix('api');
   app.enableVersioning({ type: VersioningType.URI, defaultVersion: '1' });
+}
+
+/**
+ * Socket.IO setup shared by main.ts and e2e tests: connects the Redis adapter
+ * before the gateways start. Must be awaited before app.init() / app.listen().
+ */
+export async function configureWebSockets(app: INestApplication): Promise<void> {
+  const config = app.get<ConfigService<EnvironmentVariables, true>>(ConfigService);
+
+  const adapter = new RedisIoAdapter(app, {
+    redis: buildRedisOptions({
+      REDIS_HOST: config.get('REDIS_HOST', { infer: true }),
+      REDIS_PORT: config.get('REDIS_PORT', { infer: true }),
+      REDIS_PASSWORD: config.get('REDIS_PASSWORD', { infer: true }),
+    }),
+    allowedOrigins: config.get('CORS_ORIGINS', { infer: true }),
+  });
+
+  await adapter.connectToRedis();
+  app.useWebSocketAdapter(adapter);
 }
