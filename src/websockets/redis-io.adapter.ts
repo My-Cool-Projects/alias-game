@@ -4,14 +4,16 @@ import { INestApplicationContext, Logger } from '@nestjs/common';
 import { IoAdapter } from '@nestjs/platform-socket.io';
 
 import { createAdapter } from '@socket.io/redis-adapter';
-import { Redis, RedisOptions } from 'ioredis';
+import { Redis } from 'ioredis';
 import { Server, ServerOptions } from 'socket.io';
+
+import { RedisConnectionOptions } from '../redis/redis.options.js';
 
 /** Largest message a client may send. Chat messages are at most 1000 characters. */
 const MAX_MESSAGE_BYTES = 16 * 1024;
 
 export interface RedisIoAdapterOptions {
-  redis: RedisOptions;
+  redis: RedisConnectionOptions;
   /** Browser origins allowed to open a socket; the same list as CORS_ORIGINS. */
   allowedOrigins: string[];
 }

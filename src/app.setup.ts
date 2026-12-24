@@ -2,7 +2,7 @@ import { INestApplication, VersioningType } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
 import { EnvironmentVariables } from './config/env.validation.js';
-import { buildRedisOptions } from './redis/redis.options.js';
+import { redisOptionsFromConfig } from './redis/redis.options.js';
 import { RedisIoAdapter } from './websockets/redis-io.adapter.js';
 
 /**
@@ -42,11 +42,7 @@ export async function configureWebSockets(app: INestApplication): Promise<void> 
   const config = app.get<ConfigService<EnvironmentVariables, true>>(ConfigService);
 
   const adapter = new RedisIoAdapter(app, {
-    redis: buildRedisOptions({
-      REDIS_HOST: config.get('REDIS_HOST', { infer: true }),
-      REDIS_PORT: config.get('REDIS_PORT', { infer: true }),
-      REDIS_PASSWORD: config.get('REDIS_PASSWORD', { infer: true }),
-    }),
+    redis: redisOptionsFromConfig(config),
     allowedOrigins: config.get('CORS_ORIGINS', { infer: true }),
   });
 
