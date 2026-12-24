@@ -7,6 +7,7 @@ describe('validate', () => {
     expect(config.NODE_ENV).toBe(Environment.Development);
     expect(config.PORT).toBe(3000);
     expect(config.CORS_ORIGINS).toEqual([]);
+    expect(config.SWAGGER_ENABLED).toBe(false);
   });
 
   it('converts numeric strings to numbers', () => {
@@ -43,4 +44,15 @@ describe('validate', () => {
       expect(() => validate({ CORS_ORIGINS: origin })).toThrow(/CORS_ORIGINS/);
     },
   );
+
+  it.each([
+    ['true', true],
+    ['false', false],
+  ])('parses SWAGGER_ENABLED=%s', (value, expected) => {
+    expect(validate({ SWAGGER_ENABLED: value }).SWAGGER_ENABLED).toBe(expected);
+  });
+
+  it.each(['1', 'yes', 'TRUE'])('rejects SWAGGER_ENABLED=%s', (value) => {
+    expect(() => validate({ SWAGGER_ENABLED: value })).toThrow(/SWAGGER_ENABLED/);
+  });
 });
