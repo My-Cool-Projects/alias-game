@@ -7,6 +7,8 @@ export default defineConfig({
   test: {
     globals: true,
     root: './',
+    // Decorators (class-transformer, Nest DI) need the Reflect metadata API.
+    setupFiles: ['reflect-metadata'],
     include: ['**/*.spec.ts'],
   },
 });
