@@ -1,0 +1,26 @@
+#!/bin/sh
+
+# Git passes "<local ref> <local sha> <remote ref> <remote sha>" lines on stdin.
+while read -r local_ref local_sha remote_ref remote_sha; do
+  case "$remote_ref" in
+    refs/heads/*) branch="${remote_ref#refs/heads/}" ;;
+    *) continue ;; # tags and other refs are not checked
+  esac
+
+  case "$branch" in
+    main | dev)
+      echo "pre-push: direct pushes to '$branch' are not allowed. Open a Pull Request instead." >&2
+      exit 1
+      ;;
+  esac
+
+  # Naming from .claude/rules/git-workflow.md:
+  # feature/<issue>-<scope>-<slug>, bugfix/<issue>-<scope>-<slug>, hotfix/<version>
+  if ! printf '%s\n' "$branch" | grep -Eq '^((feature|bugfix)/[0-9]+-[a-z0-9]+-[a-z0-9]+(-[a-z0-9]+)*|hotfix/[0-9]+\.[0-9]+\.[0-9]+)$'; then
+    echo "pre-push: branch '$branch' must be feature/<issue>-<scope>-<slug>, bugfix/<issue>-<scope>-<slug> or hotfix/<version>." >&2
+    echo "Examples: feature/42-api-room-settings, bugfix/57-web-timer-offset, hotfix/1.2.1" >&2
+    exit 1
+  fi
+done
+
+npm run typecheck && npm test
