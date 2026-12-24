@@ -9,7 +9,7 @@ import { Job, Queue, QueueEvents } from 'bullmq';
 import { AppModule } from './../src/app.module.js';
 import { QUEUE_PREFIX } from './../src/queue/queue.options.js';
 
-// Needs a running Redis (npm run docker:local:up). A unique queue name keeps runs apart.
+// Redis comes from Testcontainers. A unique queue name keeps tests apart.
 const QUEUE_NAME = `e2e-${randomUUID()}`;
 
 interface EchoJob {

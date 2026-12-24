@@ -6,7 +6,7 @@ import { DataSource } from 'typeorm';
 
 import { AppModule } from './../src/app.module.js';
 
-// Needs a running PostgreSQL (npm run docker:local:up) with the DATABASE_* values from .env.
+// PostgreSQL comes from Testcontainers (test/setup/containers.global-setup.ts).
 describe('Database (e2e)', () => {
   let app: INestApplication;
   let dataSource: DataSource;
@@ -34,5 +34,11 @@ describe('Database (e2e)', () => {
     const [row] = await dataSource.query(`SELECT current_setting('application_name') AS "name"`);
 
     expect(row.name).toBe('alias-game-backend');
+  });
+
+  it('runs against the schema produced by the migrations', async () => {
+    const [row] = await dataSource.query(`SELECT to_regclass('public.migrations') AS "table"`);
+
+    expect(row.table).toBe('migrations');
   });
 });

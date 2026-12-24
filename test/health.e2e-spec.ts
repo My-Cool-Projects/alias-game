@@ -8,7 +8,7 @@ import { AppModule } from './../src/app.module.js';
 import { configureApp } from './../src/app.setup.js';
 import { REDIS_CLIENT } from './../src/redis/redis.module.js';
 
-// Needs a running PostgreSQL and Redis (npm run docker:local:up).
+// PostgreSQL and Redis come from Testcontainers (test/setup/containers.global-setup.ts).
 async function startApp(overrideRedis?: object): Promise<INestApplication<App>> {
   const builder = Test.createTestingModule({ imports: [AppModule] });
   if (overrideRedis) {
