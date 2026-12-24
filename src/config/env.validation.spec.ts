@@ -6,6 +6,7 @@ describe('validate', () => {
 
     expect(config.NODE_ENV).toBe(Environment.Development);
     expect(config.PORT).toBe(3000);
+    expect(config.CORS_ORIGINS).toEqual([]);
   });
 
   it('converts numeric strings to numbers', () => {
@@ -29,4 +30,17 @@ describe('validate', () => {
       expect.objectContaining({ message: expect.not.stringContaining('secret-value') }),
     );
   });
+
+  it('parses a comma-separated list of origins', () => {
+    expect(
+      validate({ CORS_ORIGINS: 'http://localhost:5173, https://alias.example.com' }).CORS_ORIGINS,
+    ).toEqual(['http://localhost:5173', 'https://alias.example.com']);
+  });
+
+  it.each(['https://example.com/path', 'https://*.example.com', 'example.com', '*'])(
+    'rejects %s as a CORS origin',
+    (origin) => {
+      expect(() => validate({ CORS_ORIGINS: origin })).toThrow(/CORS_ORIGINS/);
+    },
+  );
 });

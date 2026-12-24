@@ -1,5 +1,25 @@
-import { plainToInstance, Type } from 'class-transformer';
-import { IsEnum, IsInt, Max, Min, validateSync, ValidationError } from 'class-validator';
+import { plainToInstance, Transform, Type } from 'class-transformer';
+import {
+  IsArray,
+  IsEnum,
+  IsInt,
+  Matches,
+  Max,
+  Min,
+  validateSync,
+  ValidationError,
+} from 'class-validator';
+
+// A serialized browser origin: scheme://host[:port], without path, query, fragment or wildcard.
+const ORIGIN_PATTERN = /^https?:\/\/[a-z0-9.-]+(:\d{1,5})?$/i;
+
+const toList = ({ value }: { value: unknown }): unknown =>
+  typeof value === 'string'
+    ? value
+        .split(',')
+        .map((item) => item.trim())
+        .filter((item) => item.length > 0)
+    : value;
 
 export enum Environment {
   Development = 'development',
@@ -21,6 +41,18 @@ export class EnvironmentVariables {
   @Min(0)
   @Max(65535)
   PORT: number = 3000;
+
+  /**
+   * Comma-separated browser origins of the frontend. Used both for CORS and as
+   * trusted origins for CSRF protection. Empty means no cross-origin access.
+   */
+  @Transform(toList)
+  @IsArray()
+  @Matches(ORIGIN_PATTERN, {
+    each: true,
+    message: 'each value in CORS_ORIGINS must be an origin like https://example.com[:port]',
+  })
+  CORS_ORIGINS: string[] = [];
 }
 
 function formatErrors(errors: ValidationError[]): string {
