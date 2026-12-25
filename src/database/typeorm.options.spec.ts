@@ -28,6 +28,13 @@ describe('buildDataSourceOptions', () => {
     expect(buildDataSourceOptions(env)).toMatchObject({ synchronize: false, migrationsRun: false });
   });
 
+  it('installs no extensions and uses the built-in gen_random_uuid()', () => {
+    expect(buildDataSourceOptions(env)).toMatchObject({
+      installExtensions: false,
+      uuidExtension: 'pgcrypto',
+    });
+  });
+
   it('keeps the default naming strategy so columns stay camelCase', () => {
     expect(buildDataSourceOptions(env)).not.toHaveProperty('namingStrategy');
   });
