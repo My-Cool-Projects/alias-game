@@ -190,19 +190,11 @@ describe('Registration (e2e)', () => {
   });
 
   it.each([
-    ['without data consent', { dataConsent: false }, 'dataConsent must be accepted'],
-    ['with an invalid email', { email: 'nope' }, 'email must be an email'],
-    [
-      'with a short nickname',
-      { nickname: 'ab' },
-      'nickname must be longer than or equal to 3 characters',
-    ],
-    [
-      'with an unknown language',
-      { uiLocale: 'de' },
-      'uiLocale must be one of the following values: en, ru, uk',
-    ],
-    ['with an extra field', { role: 'admin' }, 'property role should not exist'],
+    ['without data consent', { dataConsent: false }, 'DATA_CONSENT_REQUIRED'],
+    ['with an invalid email', { email: 'nope' }, 'INVALID_EMAIL'],
+    ['with a short nickname', { nickname: 'ab' }, 'MIN_STRING_LENGTH_3'],
+    ['with an unknown language', { uiLocale: 'de' }, 'INVALID_LOCALE'],
+    ['with an extra field', { role: 'admin' }, 'PROPERTY_NOT_ALLOWED'],
   ])('answers 400 %s', async (_case, overrides, message) => {
     const response = await register(valid(overrides));
 

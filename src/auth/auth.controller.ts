@@ -36,7 +36,11 @@ export class AuthController {
   @ApiAcceptedResponse({
     description: 'Account created or updated; the activation email is queued.',
   })
-  @ApiBadRequestResponse({ description: 'Invalid body, or dataConsent is not true.' })
+  @ApiBadRequestResponse({
+    description:
+      'Invalid body: `message` lists ValidationErrorCode values, e.g. INVALID_EMAIL, ' +
+      'MIN_STRING_LENGTH_3, INVALID_NICKNAME_CHARACTERS, DATA_CONSENT_REQUIRED, INVALID_LOCALE.',
+  })
   @ApiConflictResponse({
     description:
       'errorCode "email_taken": an activated account has this email. ' +
@@ -61,7 +65,8 @@ export class AuthController {
   @ApiNoContentResponse({ description: 'Account activated.' })
   @ApiBadRequestResponse({
     description:
-      'Invalid body or passwords that do not match. errorCode "token_invalid": unknown or ' +
+      'Invalid body: `message` lists ValidationErrorCode values, e.g. MIN_STRING_LENGTH_8, ' +
+      'PASSWORDS_DO_NOT_MATCH. errorCode "token_invalid": unknown or ' +
       'already used link. errorCode "token_expired": the link is older than 24 hours.',
   })
   async activate(@Body() body: ActivateDto): Promise<void> {
@@ -75,7 +80,9 @@ export class AuthController {
     description: 'Emails a new activation link; the previous one stops working.',
   })
   @ApiAcceptedResponse({ description: 'The activation email is queued.' })
-  @ApiBadRequestResponse({ description: 'Invalid body.' })
+  @ApiBadRequestResponse({
+    description: 'Invalid body: `message` lists ValidationErrorCode values, e.g. INVALID_EMAIL.',
+  })
   @ApiNotFoundResponse({
     description: 'errorCode "account_not_found": no account with this email.',
   })
