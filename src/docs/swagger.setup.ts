@@ -1,7 +1,9 @@
 import { INestApplication } from '@nestjs/common';
 import { DocumentBuilder, OpenAPIObject, SwaggerModule } from '@nestjs/swagger';
 
-export const SWAGGER_PATH = 'docs';
+// Set in full: SwaggerModule serves it outside Nest's router, so the global
+// "api" prefix does not apply.
+export const SWAGGER_PATH = 'api/docs';
 
 export function createOpenApiDocument(app: INestApplication): OpenAPIObject {
   const config = new DocumentBuilder()
@@ -27,7 +29,7 @@ export function createOpenApiDocument(app: INestApplication): OpenAPIObject {
 }
 
 /**
- * Serves Swagger UI at /docs and the JSON document at /docs-json.
+ * Serves Swagger UI at /api/docs and the JSON document at /api/docs-json.
  * Call it only where docs are allowed (SWAGGER_ENABLED), after configureApp().
  */
 export function setupSwagger(app: INestApplication): void {
