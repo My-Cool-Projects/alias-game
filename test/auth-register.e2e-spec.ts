@@ -190,16 +190,24 @@ describe('Registration (e2e)', () => {
   });
 
   it.each([
-    ['without data consent', { dataConsent: false }, 'DATA_CONSENT_REQUIRED'],
-    ['with an invalid email', { email: 'nope' }, 'INVALID_EMAIL'],
-    ['with a short nickname', { nickname: 'ab' }, 'MIN_STRING_LENGTH_3'],
-    ['with an unknown language', { uiLocale: 'de' }, 'INVALID_LOCALE'],
-    ['with an extra field', { role: 'admin' }, 'PROPERTY_NOT_ALLOWED'],
-  ])('answers 400 %s', async (_case, overrides, message) => {
+    [
+      'without data consent',
+      { dataConsent: false },
+      { field: 'dataConsent', code: 'DATA_CONSENT_REQUIRED' },
+    ],
+    ['with an invalid email', { email: 'nope' }, { field: 'email', code: 'INVALID_EMAIL' }],
+    [
+      'with a short nickname',
+      { nickname: 'ab' },
+      { field: 'nickname', code: 'MIN_STRING_LENGTH_3' },
+    ],
+    ['with an unknown language', { uiLocale: 'de' }, { field: 'uiLocale', code: 'INVALID_LOCALE' }],
+    ['with an extra field', { role: 'admin' }, { field: 'role', code: 'PROPERTY_NOT_ALLOWED' }],
+  ])('answers 400 %s', async (_case, overrides, item) => {
     const response = await register(valid(overrides));
 
     expect(response.status).toBe(400);
-    expect(response.body.message).toContain(message);
+    expect(response.body.message).toContainEqual(item);
     await expect(userByEmail('player@example.com')).resolves.toBeUndefined();
   });
 });

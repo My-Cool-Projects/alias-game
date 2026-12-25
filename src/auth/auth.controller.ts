@@ -38,7 +38,7 @@ export class AuthController {
   })
   @ApiBadRequestResponse({
     description:
-      'Invalid body: `message` lists ValidationErrorCode values, e.g. INVALID_EMAIL, ' +
+      'Invalid body: `message` lists `{ field, code }` items (code: ValidationErrorCode), e.g. INVALID_EMAIL, ' +
       'MIN_STRING_LENGTH_3, INVALID_NICKNAME_CHARACTERS, DATA_CONSENT_REQUIRED, INVALID_LOCALE.',
   })
   @ApiConflictResponse({
@@ -65,7 +65,7 @@ export class AuthController {
   @ApiNoContentResponse({ description: 'Account activated.' })
   @ApiBadRequestResponse({
     description:
-      'Invalid body: `message` lists ValidationErrorCode values, e.g. MIN_STRING_LENGTH_8, ' +
+      'Invalid body: `message` lists `{ field, code }` items (code: ValidationErrorCode), e.g. MIN_STRING_LENGTH_8, ' +
       'PASSWORDS_DO_NOT_MATCH. errorCode "token_invalid": unknown or ' +
       'already used link. errorCode "token_expired": the link is older than 24 hours.',
   })
@@ -81,7 +81,8 @@ export class AuthController {
   })
   @ApiAcceptedResponse({ description: 'The activation email is queued.' })
   @ApiBadRequestResponse({
-    description: 'Invalid body: `message` lists ValidationErrorCode values, e.g. INVALID_EMAIL.',
+    description:
+      'Invalid body: `message` lists `{ field, code }` items (code: ValidationErrorCode), e.g. INVALID_EMAIL.',
   })
   @ApiNotFoundResponse({
     description: 'errorCode "account_not_found": no account with this email.',

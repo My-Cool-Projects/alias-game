@@ -153,25 +153,25 @@ describe('Account activation (e2e)', () => {
       [
         'passwords that do not match',
         { passwordConfirmation: 'something else' },
-        'PASSWORDS_DO_NOT_MATCH',
+        { field: 'passwordConfirmation', code: 'PASSWORDS_DO_NOT_MATCH' },
       ],
       [
         'a short password',
         { password: 'short', passwordConfirmation: 'short' },
-        'MIN_STRING_LENGTH_8',
+        { field: 'password', code: 'MIN_STRING_LENGTH_8' },
       ],
       [
         'a password over 128 characters',
         { password: 'x'.repeat(129), passwordConfirmation: 'x'.repeat(129) },
-        'MAX_STRING_LENGTH_128',
+        { field: 'password', code: 'MAX_STRING_LENGTH_128' },
       ],
-    ])('answers 400 for %s and keeps the link usable', async (_case, overrides, message) => {
+    ])('answers 400 for %s and keeps the link usable', async (_case, overrides, item) => {
       const token = await registerAndGetToken();
 
       const response = await activate(token, overrides);
 
       expect(response.status).toBe(400);
-      expect(response.body.message).toContain(message);
+      expect(response.body.message).toContainEqual(item);
       await activate(token).expect(204);
     });
 

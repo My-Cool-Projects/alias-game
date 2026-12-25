@@ -3,6 +3,7 @@ import { BadRequestException } from '@nestjs/common';
 import type { ValidationError } from 'class-validator';
 
 import { ValidationErrorCode } from '../enums/validation-error-code.enum.js';
+import type { FieldValidationError } from '../types/validation.types.js';
 
 const CODES = new Set<string>(Object.values(ValidationErrorCode));
 
@@ -10,19 +11,21 @@ const CODES = new Set<string>(Object.values(ValidationErrorCode));
 const WHITELIST_CONSTRAINT = 'whitelistValidation';
 
 /**
- * Builds the 400 of the global ValidationPipe: Nest's default body with
- * ValidationErrorCode values in `message`, one per failed rule, without
- * duplicates. A rule without a code (a message that is not a ValidationErrorCode)
- * becomes INVALID_VALUE, so the frontend never receives English text.
+ * Builds the 400 of the global ValidationPipe: Nest's default body with one
+ * `{ field, code }` per failed rule in `message`, without duplicates. `field` is
+ * the property path (`address.city` for a nested object). A rule without a code
+ * (a message that is not a ValidationErrorCode) becomes INVALID_VALUE, so the
+ * frontend never receives English text.
  */
 export function validationExceptionFactory(errors: ValidationError[]): BadRequestException {
-  const codes = new Set<ValidationErrorCode>();
-  for (const error of flatten(errors)) {
+  const items = new Map<string, FieldValidationError>();
+  for (const { field, error } of flatten(errors)) {
     for (const [constraint, message] of Object.entries(error.constraints ?? {})) {
-      codes.add(toCode(constraint, message));
+      const code = toCode(constraint, message);
+      items.set(`${field}\n${code}`, { field, code });
     }
   }
-  return new BadRequestException([...codes]);
+  return new BadRequestException([...items.values()]);
 }
 
 function toCode(constraint: string, message: string): ValidationErrorCode {
@@ -32,7 +35,13 @@ function toCode(constraint: string, message: string): ValidationErrorCode {
   return CODES.has(message) ? (message as ValidationErrorCode) : ValidationErrorCode.INVALID_VALUE;
 }
 
-/** Nested objects report their errors in `children`. */
-function flatten(errors: ValidationError[]): ValidationError[] {
-  return errors.flatMap((error) => [error, ...flatten(error.children ?? [])]);
+/** Nested objects report their errors in `children`; the path joins the properties. */
+function flatten(
+  errors: ValidationError[],
+  parent?: string,
+): { field: string; error: ValidationError }[] {
+  return errors.flatMap((error) => {
+    const field = parent === undefined ? error.property : `${parent}.${error.property}`;
+    return [{ field, error }, ...flatten(error.children ?? [], field)];
+  });
 }

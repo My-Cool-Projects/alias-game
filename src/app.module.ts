@@ -43,6 +43,8 @@ import { UsersModule } from './users/users.module.js';
         whitelist: true,
         forbidNonWhitelisted: true,
         transform: true,
+        // Keep submitted values (passwords included) out of ValidationError objects.
+        validationError: { target: false, value: false },
         exceptionFactory: validationExceptionFactory,
       }),
     },
