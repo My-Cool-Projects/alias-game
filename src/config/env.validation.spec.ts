@@ -5,6 +5,7 @@ const required = {
   DATABASE_USER: 'alias',
   DATABASE_PASSWORD: 'secret',
   DATABASE_NAME: 'alias',
+  ACCESS_TOKEN_SECRET: 'x'.repeat(32),
 };
 
 describe('validate', () => {
@@ -99,11 +100,20 @@ describe('validate', () => {
     expect(() => validate({ ...required, SWAGGER_ENABLED: value })).toThrow(/SWAGGER_ENABLED/);
   });
 
-  it.each(['DATABASE_USER', 'DATABASE_PASSWORD', 'DATABASE_NAME'])('requires %s', (name) => {
-    const config: Record<string, unknown> = { ...required };
-    delete config[name];
+  it.each(['DATABASE_USER', 'DATABASE_PASSWORD', 'DATABASE_NAME', 'ACCESS_TOKEN_SECRET'])(
+    'requires %s',
+    (name) => {
+      const config: Record<string, unknown> = { ...required };
+      delete config[name];
 
-    expect(() => validate(config)).toThrow(new RegExp(name));
+      expect(() => validate(config)).toThrow(new RegExp(name));
+    },
+  );
+
+  it('rejects an ACCESS_TOKEN_SECRET shorter than 32 characters', () => {
+    expect(() => validate({ ...required, ACCESS_TOKEN_SECRET: 'x'.repeat(31) })).toThrow(
+      /ACCESS_TOKEN_SECRET must be at least 32 characters/,
+    );
   });
 
   it('rejects an empty database password', () => {

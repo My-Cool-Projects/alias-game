@@ -1,3 +1,4 @@
+import { Public } from '@nestjs/authentication';
 import { Controller, Get, UseFilters, VERSION_NEUTRAL } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { HealthCheck, HealthCheckService, TypeOrmHealthIndicator } from '@nestjs/terminus';
@@ -12,9 +13,10 @@ import { RedisHealthIndicator } from './redis.health.js';
  * - GET /ready (readiness): PostgreSQL and Redis answer; 503 otherwise, so
  *   traffic stops until they are back.
  * Both answer 503 with status "shutting_down" while the app drains on SIGTERM.
- * Errors keep Terminus' body (see HealthExceptionFilter).
+ * Errors keep Terminus' body (see HealthExceptionFilter). No sign-in.
  */
 @ApiTags('health')
+@Public()
 @UseFilters(HealthExceptionFilter)
 @Controller({ version: VERSION_NEUTRAL })
 export class HealthController {

@@ -11,6 +11,7 @@ import {
   Matches,
   Max,
   Min,
+  MinLength,
   validateSync,
   ValidationError,
 } from 'class-validator';
@@ -22,6 +23,9 @@ import type { LogLevel } from './config.types.js';
 const ORIGIN_PATTERN = /^https?:\/\/[a-z0-9.-]+(:\d{1,5})?$/i;
 
 const SMTP_URL_PATTERN = /^smtps?:\/\/\S+$/i;
+
+// HS256 needs a key of at least 32 bytes; @nestjs/authentication refuses a shorter one.
+const ACCESS_TOKEN_SECRET_MIN_LENGTH = 32;
 
 const toList: ValueTransform = ({ value }) =>
   typeof value === 'string'
@@ -155,6 +159,17 @@ export class EnvironmentVariables {
   @IsString()
   @IsNotEmpty()
   MAIL_FROM: string = 'Alias Online <no-reply@alias.local>';
+
+  /**
+   * HS256 key of the access tokens: at least 32 characters (so at least 32
+   * bytes), e.g. `openssl rand -base64 32`. Changing it signs every user out.
+   * A secret: never log it.
+   */
+  @IsString()
+  @MinLength(ACCESS_TOKEN_SECRET_MIN_LENGTH, {
+    message: `ACCESS_TOKEN_SECRET must be at least ${ACCESS_TOKEN_SECRET_MIN_LENGTH} characters`,
+  })
+  ACCESS_TOKEN_SECRET: string;
 }
 
 function formatErrors(errors: ValidationError[]): string {

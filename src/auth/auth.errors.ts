@@ -1,4 +1,10 @@
-import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  NotFoundException,
+  UnauthorizedException,
+} from '@nestjs/common';
 
 import { AUTH_ERROR_CODES } from './auth.constants.js';
 
@@ -32,3 +38,17 @@ export const alreadyActivated = () =>
   new ConflictException('The account is already activated', {
     errorCode: AUTH_ERROR_CODES.alreadyActivated,
   });
+
+/** A wrong password, or no account with this email: the answer does not say which. */
+export const invalidCredentials = () =>
+  new UnauthorizedException('Wrong email or password', {
+    errorCode: AUTH_ERROR_CODES.invalidCredentials,
+  });
+
+export const accountNotActivated = () =>
+  new ForbiddenException('The account is not activated yet', {
+    errorCode: AUTH_ERROR_CODES.accountNotActivated,
+  });
+
+export const accountBlocked = () =>
+  new ForbiddenException('The account is blocked', { errorCode: AUTH_ERROR_CODES.accountBlocked });

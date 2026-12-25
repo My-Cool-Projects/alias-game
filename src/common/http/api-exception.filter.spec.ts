@@ -5,6 +5,7 @@ import {
   ImATeapotException,
   Logger,
   ServiceUnavailableException,
+  UnauthorizedException,
   type ArgumentsHost,
 } from '@nestjs/common';
 import type { HttpAdapterHost } from '@nestjs/core';
@@ -52,6 +53,14 @@ describe('ApiExceptionFilter', () => {
       status: 409,
       body: { statusCode: 409, code: 'EMAIL_TAKEN', message: 'Email is already registered' },
     });
+  });
+
+  it('upper-cases a snake_case errorCode, as packages send it', () => {
+    const { send } = setup();
+
+    expect(
+      send(new UnauthorizedException('Unauthorized', { errorCode: 'missing_credentials' })).body,
+    ).toEqual({ statusCode: 401, code: 'MISSING_CREDENTIALS', message: 'Unauthorized' });
   });
 
   it('keeps the details of an object body', () => {

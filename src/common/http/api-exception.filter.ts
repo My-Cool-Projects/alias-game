@@ -32,8 +32,9 @@ const INTERNAL_ERROR_MESSAGE = 'Internal server error';
  * Answers every HTTP error with one body: `{ statusCode, code, message, details? }`.
  *
  * - HttpException: `code` is its `errorCode` (`new ConflictException(message,
- *   { errorCode })`), else the code of its status; `details` comes from an object
- *   body (`{ message, details }`).
+ *   { errorCode })`), upper-cased, since packages send theirs in snake_case
+ *   (@nestjs/authentication's `missing_credentials`); else the code of its
+ *   status. `details` comes from an object body (`{ message, details }`).
  * - Errors of Express middleware (invalid JSON, a body over the limit): the
  *   code of their status.
  * - Anything else is a 500 INTERNAL_ERROR without details, logged with its
@@ -89,7 +90,7 @@ export class ApiExceptionFilter extends BaseExceptionFilter {
     const errorCode = exception.errorCode ?? fields.errorCode;
     return {
       statusCode,
-      code: typeof errorCode === 'string' ? errorCode : codeOf(statusCode),
+      code: typeof errorCode === 'string' ? errorCode.toUpperCase() : codeOf(statusCode),
       message: typeof message === 'string' ? message : (STATUS_CODES[statusCode] ?? 'Error'),
       ...(fields.details !== undefined && { details: fields.details }),
     };
