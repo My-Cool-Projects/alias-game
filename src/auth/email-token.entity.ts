@@ -11,10 +11,8 @@ import {
 
 import { sqlStringList } from '../common/index.js';
 import { User } from '../users/user.entity.js';
-
-/** What a link sent by email does. */
-export const EMAIL_TOKEN_PURPOSES = ['activation', 'passwordReset'] as const;
-export type EmailTokenPurpose = (typeof EMAIL_TOKEN_PURPOSES)[number];
+import { EMAIL_TOKEN_PURPOSES } from './auth.constants.js';
+import type { EmailTokenPurpose } from './auth.types.js';
 
 /**
  * A one-time link sent by email. Only the SHA-256 of the token is stored: the

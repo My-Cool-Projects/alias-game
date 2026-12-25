@@ -4,8 +4,9 @@ import { Mailer, MailError } from '@nestjs/mail';
 
 import { Job, UnrecoverableError } from 'bullmq';
 
-import { MAIL_QUEUE, type MailJobData } from './email.constants.js';
-import { findMailClass, type MailClass } from './email.registry.js';
+import { MAIL_QUEUE } from './email.constants.js';
+import { findMailClass } from './email.registry.js';
+import type { MailClass, MailJobData } from './email.types.js';
 
 /**
  * Renders and sends queued mail. BullMQ retries failed jobs (the mailer's own retries

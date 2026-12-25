@@ -2,17 +2,12 @@ import { Injectable } from '@nestjs/common';
 
 import { DataSource } from 'typeorm';
 
-import { DEFAULT_LOCALE, uniqueViolationConstraint, type Locale } from '../common/index.js';
+import { DEFAULT_LOCALE, uniqueViolationConstraint } from '../common/index.js';
+import type { UserMailRecipient } from '../users/user.types.js';
 import { UsersRepository } from '../users/users.repository.js';
-import { ActivationLinksService, type ActivationRecipient } from './activation-links.service.js';
+import { ActivationLinksService } from './activation-links.service.js';
 import { emailTaken, nicknameTaken } from './auth.errors.js';
-import type { IssuedEmailToken } from './email-tokens.repository.js';
-
-export interface Registration {
-  email: string;
-  nickname: string;
-  uiLocale?: Locale;
-}
+import type { IssuedEmailToken, Registration } from './auth.types.js';
 
 /**
  * Registration: creates an account without a password and emails an activation
@@ -35,7 +30,7 @@ export class RegistrationService {
 
   private async saveRegistration(
     registration: Registration,
-  ): Promise<{ recipient: ActivationRecipient; token: IssuedEmailToken }> {
+  ): Promise<{ recipient: UserMailRecipient; token: IssuedEmailToken }> {
     try {
       return await this.dataSource.transaction(async (manager) => {
         const now = new Date();
@@ -45,7 +40,7 @@ export class RegistrationService {
           throw emailTaken();
         }
 
-        let user: ActivationRecipient & { id: string };
+        let user: UserMailRecipient & { id: string };
         if (existing) {
           const uiLocale = registration.uiLocale ?? existing.uiLocale;
           await this.users.updateRegistration(manager, existing.id, {

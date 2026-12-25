@@ -3,8 +3,8 @@ import { Mailer, MailError, type Mailable } from '@nestjs/mail';
 
 import { Job, UnrecoverableError } from 'bullmq';
 
-import type { MailJobData } from './email.constants.js';
 import { QueuedMail } from './email.registry.js';
+import type { MailJobData } from './email.types.js';
 import { MailProcessor } from './mail.processor.js';
 
 @QueuedMail('processor-spec')

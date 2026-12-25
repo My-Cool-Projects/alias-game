@@ -3,21 +3,10 @@ import { Injectable } from '@nestjs/common';
 
 import { Queue } from 'bullmq';
 
-import { DEFAULT_LOCALE, type Locale } from '../common/index.js';
-import { MAIL_QUEUE, type MailJobData } from './email.constants.js';
-import { mailNameOf, type MailClass, type MailDataOf } from './email.registry.js';
-
-export interface EnqueueMailOptions<TData> {
-  to: string;
-  /** The recipient's interface language. Default: English. */
-  locale?: Locale;
-  data: TData;
-  /**
-   * Identifies the mail, e.g. `activation-<tokenId>` (BullMQ refuses ":" in ids): a job with the same id is not
-   * added twice, and the SMTP Message-ID is derived from it.
-   */
-  jobId?: string;
-}
+import { DEFAULT_LOCALE } from '../common/index.js';
+import { MAIL_QUEUE } from './email.constants.js';
+import { mailNameOf } from './email.registry.js';
+import type { EnqueueMailOptions, MailClass, MailDataOf, MailJobData } from './email.types.js';
 
 /**
  * Sends email in the background: the mail is queued, and MailProcessor renders and
