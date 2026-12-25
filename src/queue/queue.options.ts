@@ -9,7 +9,7 @@ const HOUR_SECONDS = 60 * 60;
  * Defaults for every job; a queue or a single job may override them.
  * - BullMQ runs a job once by default: retry with exponential backoff instead.
  *   A retried job can run twice, so processors must be idempotent and jobs
- *   should get a jobId derived from the work (e.g. `round-end:${roundId}`).
+ *   should get a jobId derived from the work (e.g. `round-end-${roundId}`; BullMQ refuses ":" in ids).
  * - Finished jobs stay in Redis forever unless removed: keep a bounded history.
  */
 export const DEFAULT_JOB_OPTIONS: DefaultJobOptions = {

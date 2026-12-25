@@ -13,7 +13,7 @@ export interface EnqueueMailOptions<TData> {
   locale?: Locale;
   data: TData;
   /**
-   * Identifies the mail, e.g. `activation:<tokenId>`: a job with the same id is not
+   * Identifies the mail, e.g. `activation-<tokenId>` (BullMQ refuses ":" in ids): a job with the same id is not
    * added twice, and the SMTP Message-ID is derived from it.
    */
   jobId?: string;
