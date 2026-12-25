@@ -1,7 +1,7 @@
 /** What a link sent by email does. */
 export const EMAIL_TOKEN_PURPOSES = ['activation', 'passwordReset'] as const;
 
-/** Values of `errorCode` in auth error bodies (see auth.errors.ts). */
+/** Values of `code` in auth error bodies (see auth.errors.ts). */
 export const AUTH_ERROR_CODES = {
   emailTaken: 'EMAIL_TAKEN',
   nicknameTaken: 'NICKNAME_TAKEN',

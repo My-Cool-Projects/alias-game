@@ -2,6 +2,7 @@ import { BadRequestException } from '@nestjs/common';
 
 import type { ValidationError } from 'class-validator';
 
+import { ErrorCode } from '../enums/error-code.enum.js';
 import { ValidationErrorCode } from '../enums/validation-error-code.enum.js';
 import { validationExceptionFactory } from './validation-exception.factory.js';
 
@@ -11,11 +12,11 @@ const error = (
   children: ValidationError[] = [],
 ): ValidationError => ({ property, constraints, children });
 
-const messageOf = (errors: ValidationError[]) =>
-  (validationExceptionFactory(errors).getResponse() as { message: unknown }).message;
+const detailsOf = (errors: ValidationError[]) =>
+  (validationExceptionFactory(errors).getResponse() as { details: unknown }).details;
 
 describe('validationExceptionFactory', () => {
-  it('answers 400 with { field, code } items in message, in Nest default shape', () => {
+  it('answers 400 VALIDATION_FAILED with { field, code } items in details', () => {
     const exception = validationExceptionFactory([
       error('email', { isEmail: ValidationErrorCode.INVALID_EMAIL }),
       error('nickname', {
@@ -25,10 +26,10 @@ describe('validationExceptionFactory', () => {
     ]);
 
     expect(exception).toBeInstanceOf(BadRequestException);
+    expect(exception.errorCode).toBe(ErrorCode.VALIDATION_FAILED);
     expect(exception.getResponse()).toEqual({
-      statusCode: 400,
-      error: 'Bad Request',
-      message: [
+      message: 'Validation failed',
+      details: [
         { field: 'email', code: ValidationErrorCode.INVALID_EMAIL },
         { field: 'nickname', code: ValidationErrorCode.MIN_STRING_LENGTH_3 },
         { field: 'nickname', code: ValidationErrorCode.INVALID_NICKNAME_CHARACTERS },
@@ -38,12 +39,12 @@ describe('validationExceptionFactory', () => {
 
   it('maps a field the DTO does not declare to PROPERTY_NOT_ALLOWED', () => {
     expect(
-      messageOf([error('role', { whitelistValidation: 'property role should not exist' })]),
+      detailsOf([error('role', { whitelistValidation: 'property role should not exist' })]),
     ).toEqual([{ field: 'role', code: ValidationErrorCode.PROPERTY_NOT_ALLOWED }]);
   });
 
   it('maps a message that is not a code to INVALID_VALUE, never sending text', () => {
-    expect(messageOf([error('age', { isInt: 'age must be an integer number' })])).toEqual([
+    expect(detailsOf([error('age', { isInt: 'age must be an integer number' })])).toEqual([
       { field: 'age', code: ValidationErrorCode.INVALID_VALUE },
     ]);
   });
@@ -54,7 +55,7 @@ describe('validationExceptionFactory', () => {
     ]);
 
     expect(
-      messageOf([error('name', { isString: ValidationErrorCode.MUST_BE_STRING }), nested]),
+      detailsOf([error('name', { isString: ValidationErrorCode.MUST_BE_STRING }), nested]),
     ).toEqual([
       { field: 'name', code: ValidationErrorCode.MUST_BE_STRING },
       { field: 'address.city', code: ValidationErrorCode.MUST_BE_STRING },
@@ -63,7 +64,7 @@ describe('validationExceptionFactory', () => {
 
   it('sends a code once per field', () => {
     expect(
-      messageOf([
+      detailsOf([
         error('name', {
           isInt: 'name must be an integer number',
           isPositive: 'name must be a positive number',

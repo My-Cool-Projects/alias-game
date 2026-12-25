@@ -2,7 +2,7 @@ import { BadRequestException, ConflictException, NotFoundException } from '@nest
 
 import { AUTH_ERROR_CODES } from './auth.constants.js';
 
-// The message is English text for developers; the frontend shows `errorCode`.
+// The message is English text for developers; the frontend shows `code`.
 
 export const emailTaken = () =>
   new ConflictException('Email is already registered', {

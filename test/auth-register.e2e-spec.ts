@@ -127,9 +127,8 @@ describe('Registration (e2e)', () => {
     expect(response.status).toBe(409);
     expect(response.body).toEqual({
       statusCode: 409,
-      error: 'Conflict',
+      code: 'EMAIL_TAKEN',
       message: 'Email is already registered',
-      errorCode: 'EMAIL_TAKEN',
     });
   });
 
@@ -139,7 +138,7 @@ describe('Registration (e2e)', () => {
     const response = await register(valid({ email: 'other@example.com', nickname: 'PLAYER_1' }));
 
     expect(response.status).toBe(409);
-    expect(response.body).toMatchObject({ errorCode: 'NICKNAME_TAKEN' });
+    expect(response.body).toMatchObject({ code: 'NICKNAME_TAKEN' });
     await expect(userByEmail('other@example.com')).resolves.toBeUndefined();
   });
 
@@ -168,7 +167,7 @@ describe('Registration (e2e)', () => {
     const response = await register(valid({ nickname: 'taken' }));
 
     expect(response.status).toBe(409);
-    expect(response.body).toMatchObject({ errorCode: 'NICKNAME_TAKEN' });
+    expect(response.body).toMatchObject({ code: 'NICKNAME_TAKEN' });
     await expect(userByEmail('player@example.com')).resolves.toMatchObject({
       nickname: 'Player_1',
     });
@@ -207,7 +206,8 @@ describe('Registration (e2e)', () => {
     const response = await register(valid(overrides));
 
     expect(response.status).toBe(400);
-    expect(response.body.message).toContainEqual(item);
+    expect(response.body).toMatchObject({ code: 'VALIDATION_FAILED' });
+    expect(response.body.details).toContainEqual(item);
     await expect(userByEmail('player@example.com')).resolves.toBeUndefined();
   });
 });

@@ -2,6 +2,7 @@ import { BadRequestException } from '@nestjs/common';
 
 import type { ValidationError } from 'class-validator';
 
+import { ErrorCode } from '../enums/error-code.enum.js';
 import { ValidationErrorCode } from '../enums/validation-error-code.enum.js';
 import type { FieldValidationError } from '../types/validation.types.js';
 
@@ -10,12 +11,14 @@ const CODES = new Set<string>(Object.values(ValidationErrorCode));
 /** ValidationPipe's own constraint for a field that the DTO does not declare. */
 const WHITELIST_CONSTRAINT = 'whitelistValidation';
 
+const VALIDATION_FAILED_MESSAGE = 'Validation failed';
+
 /**
- * Builds the 400 of the global ValidationPipe: Nest's default body with one
- * `{ field, code }` per failed rule in `message`, without duplicates. `field` is
+ * Builds the 400 of the global ValidationPipe: code VALIDATION_FAILED with one
+ * `{ field, code }` per failed rule in `details`, without duplicates. `field` is
  * the property path (`address.city` for a nested object). A rule without a code
  * (a message that is not a ValidationErrorCode) becomes INVALID_VALUE, so the
- * frontend never receives English text.
+ * frontend never receives English text. ApiExceptionFilter writes the body.
  */
 export function validationExceptionFactory(errors: ValidationError[]): BadRequestException {
   const items = new Map<string, FieldValidationError>();
@@ -25,7 +28,10 @@ export function validationExceptionFactory(errors: ValidationError[]): BadReques
       items.set(`${field}\n${code}`, { field, code });
     }
   }
-  return new BadRequestException([...items.values()]);
+  return new BadRequestException(
+    { message: VALIDATION_FAILED_MESSAGE, details: [...items.values()] },
+    { errorCode: ErrorCode.VALIDATION_FAILED },
+  );
 }
 
 function toCode(constraint: string, message: string): ValidationErrorCode {

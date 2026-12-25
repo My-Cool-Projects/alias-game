@@ -1,5 +1,5 @@
 /**
- * Codes the API sends in `message[].code` of a 400 validation error, instead of
+ * Codes the API sends in `details[].code` of a VALIDATION_FAILED error, instead of
  * English text: the frontend translates them. Values equal their names.
  *
  * Length codes carry the limit. When a limit constant changes (for example

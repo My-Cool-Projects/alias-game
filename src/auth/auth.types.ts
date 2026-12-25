@@ -4,7 +4,7 @@ import type { AUTH_ERROR_CODES, EMAIL_TOKEN_PURPOSES } from './auth.constants.js
 /** What a link sent by email does. */
 export type EmailTokenPurpose = (typeof EMAIL_TOKEN_PURPOSES)[number];
 
-/** Values of `errorCode` in auth error bodies. */
+/** Values of `code` in auth error bodies. */
 export type AuthErrorCode = (typeof AUTH_ERROR_CODES)[keyof typeof AUTH_ERROR_CODES];
 
 /** A token just issued for an email link. */

@@ -104,9 +104,8 @@ describe('Account activation (e2e)', () => {
       expect(response.status).toBe(400);
       expect(response.body).toEqual({
         statusCode: 400,
-        error: 'Bad Request',
+        code: 'TOKEN_INVALID',
         message: 'The link is invalid or has already been used',
-        errorCode: 'TOKEN_INVALID',
       });
       await expect(hasher.verify(PASSWORD, (await user()).passwordHash)).resolves.toBe(true);
     });
@@ -118,7 +117,7 @@ describe('Account activation (e2e)', () => {
       const response = await activate(token);
 
       expect(response.status).toBe(400);
-      expect(response.body).toMatchObject({ errorCode: 'TOKEN_EXPIRED' });
+      expect(response.body).toMatchObject({ code: 'TOKEN_EXPIRED' });
       await expect(user()).resolves.toMatchObject({ activatedAt: null, passwordHash: null });
     });
 
@@ -129,14 +128,14 @@ describe('Account activation (e2e)', () => {
       const response = await activate(first);
 
       expect(response.status).toBe(400);
-      expect(response.body).toMatchObject({ errorCode: 'TOKEN_INVALID' });
+      expect(response.body).toMatchObject({ code: 'TOKEN_INVALID' });
     });
 
     it('refuses an unknown link', async () => {
       const response = await activate('not-a-real-token');
 
       expect(response.status).toBe(400);
-      expect(response.body).toMatchObject({ errorCode: 'TOKEN_INVALID' });
+      expect(response.body).toMatchObject({ code: 'TOKEN_INVALID' });
     });
 
     it('activates once when the same link is sent twice at once', async () => {
@@ -171,7 +170,8 @@ describe('Account activation (e2e)', () => {
       const response = await activate(token, overrides);
 
       expect(response.status).toBe(400);
-      expect(response.body.message).toContainEqual(item);
+      expect(response.body).toMatchObject({ code: 'VALIDATION_FAILED' });
+      expect(response.body.details).toContainEqual(item);
       await activate(token).expect(204);
     });
 
@@ -203,7 +203,7 @@ describe('Account activation (e2e)', () => {
       const response = await post('activation/resend', { email: 'nobody@example.com' });
 
       expect(response.status).toBe(404);
-      expect(response.body).toMatchObject({ errorCode: 'ACCOUNT_NOT_FOUND' });
+      expect(response.body).toMatchObject({ code: 'ACCOUNT_NOT_FOUND' });
     });
 
     it('answers 409 for an active account and sends nothing', async () => {
@@ -213,7 +213,7 @@ describe('Account activation (e2e)', () => {
       const response = await post('activation/resend', { email: EMAIL });
 
       expect(response.status).toBe(409);
-      expect(response.body).toMatchObject({ errorCode: 'ALREADY_ACTIVATED' });
+      expect(response.body).toMatchObject({ code: 'ALREADY_ACTIVATED' });
       mailbox.assertNotSent();
     });
   });
