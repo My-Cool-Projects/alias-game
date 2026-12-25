@@ -1,3 +1,5 @@
+import type { JwtClaims } from '@nestjs/authentication';
+
 import type { Locale } from '../common/index.js';
 import type { User } from '../users/user.entity.js';
 import type { AUTH_ERROR_CODES, EMAIL_TOKEN_PURPOSES } from './auth.constants.js';
@@ -40,10 +42,12 @@ export interface SignedIn {
   refreshToken: string;
 }
 
-// Types `@CurrentUser()` and AuthenticationContext: AccessTokenAuth loads the
-// User entity on every request.
+// Types `@CurrentUser()`, `@CurrentSession()` and AuthenticationContext:
+// AccessTokenAuth loads the User entity on every request, and its session is
+// the access token's claims (`sid` among them).
 declare module '@nestjs/authentication' {
   interface AuthenticationTypes {
     user: User;
+    session: JwtClaims;
   }
 }

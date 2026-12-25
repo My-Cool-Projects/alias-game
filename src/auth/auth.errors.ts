@@ -1,3 +1,4 @@
+import { AuthenticationError } from '@nestjs/authentication';
 import {
   BadRequestException,
   ConflictException,
@@ -52,3 +53,23 @@ export const accountNotActivated = () =>
 
 export const accountBlocked = () =>
   new ForbiddenException('The account is blocked', { errorCode: AUTH_ERROR_CODES.accountBlocked });
+
+/** No refresh token cookie, or one that is unknown, expired, already used or revoked. */
+export const refreshTokenInvalid = () =>
+  new UnauthorizedException('The refresh token is invalid or expired', {
+    errorCode: AUTH_ERROR_CODES.refreshTokenInvalid,
+  });
+
+// AuthenticationError, not UnauthorizedException: thrown while the guard
+// authenticates a request, the guard answers 401 with the code; thrown from a
+// handler, the package's interceptor does the same.
+
+/** The account signed in again (another device): this session is over. */
+export const sessionReplaced = () =>
+  new AuthenticationError('The account signed in on another device', {
+    code: AUTH_ERROR_CODES.sessionReplaced,
+  });
+
+/** The session was signed out or expired. */
+export const sessionEnded = () =>
+  new AuthenticationError('The session has ended', { code: AUTH_ERROR_CODES.sessionEnded });

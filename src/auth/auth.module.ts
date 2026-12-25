@@ -9,6 +9,7 @@ import { UsersModule } from '../users/users.module.js';
 import { AccessTokenAuth } from './access-token.auth.js';
 import { ActivationLinksService } from './activation-links.service.js';
 import { ActivationService } from './activation.service.js';
+import { ActiveSessionService } from './active-session.service.js';
 import { ACCESS_TOKEN_TTL, REFRESH_FAMILY_TTL, REFRESH_TOKEN_TTL } from './auth.constants.js';
 import { AuthController } from './auth.controller.js';
 import { EmailToken } from './email-token.entity.js';
@@ -18,6 +19,7 @@ import { RefreshTokenFamily } from './refresh-token-family.entity.js';
 import { RefreshToken } from './refresh-token.entity.js';
 import { RefreshTokensStore } from './refresh-tokens.store.js';
 import { RegistrationService } from './registration.service.js';
+import { SessionTokensService } from './session-tokens.service.js';
 
 @Module({
   imports: [
@@ -45,6 +47,8 @@ import { RegistrationService } from './registration.service.js';
     ActivationLinksService,
     EmailTokensRepository,
     LoginService,
+    SessionTokensService,
+    ActiveSessionService,
     AccessTokenAuth,
     RefreshTokensStore,
   ],
