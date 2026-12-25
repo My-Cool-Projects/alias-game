@@ -36,6 +36,10 @@ export function buildDataSourceOptions(env: DatabaseEnvironment): DataSourceOpti
     // Never let TypeORM change the schema: every change goes through a migration.
     synchronize: false,
     migrationsRun: false,
+    // Extensions are created by migrations, never on connect (that needs superuser rights).
+    // UUID defaults use gen_random_uuid(), built into PostgreSQL 13+, so no extension is needed.
+    installExtensions: false,
+    uuidExtension: 'pgcrypto',
     logging: ['error', 'warn', 'migration'],
   };
 }
