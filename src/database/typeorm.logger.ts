@@ -23,7 +23,10 @@ export class SafeTypeOrmLogger implements Logger {
     this.logger.warn(`Slow query (${time} ms): ${query}`);
   }
 
-  logSchemaBuild(): void {}
+  /** Schema messages, such as the list printed by `npm run migration:show`. */
+  logSchemaBuild(message: string): void {
+    this.logger.log(message);
+  }
 
   logMigration(message: string): void {
     this.logger.log(message);
