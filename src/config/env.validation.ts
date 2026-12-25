@@ -18,6 +18,8 @@ import {
 // A serialized browser origin: scheme://host[:port], without path, query, fragment or wildcard.
 const ORIGIN_PATTERN = /^https?:\/\/[a-z0-9.-]+(:\d{1,5})?$/i;
 
+const SMTP_URL_PATTERN = /^smtps?:\/\/\S+$/i;
+
 const toList = ({ value }: { value: unknown }): unknown =>
   typeof value === 'string'
     ? value
@@ -134,6 +136,18 @@ export class EnvironmentVariables {
   @IsOptional()
   @IsString()
   REDIS_PASSWORD?: string;
+
+  /**
+   * SMTP server: smtp://user:pass@host:587 (STARTTLS) or smtps://user:pass@host:465.
+   * The default is the local Mailpit from docker-compose. May hold credentials: never log it.
+   */
+  @Matches(SMTP_URL_PATTERN, { message: 'SMTP_URL must be an smtp:// or smtps:// URL' })
+  SMTP_URL: string = 'smtp://localhost:1025';
+
+  /** Sender of every email: an address, optionally with a display name. */
+  @IsString()
+  @IsNotEmpty()
+  MAIL_FROM: string = 'Alias Online <no-reply@alias.local>';
 }
 
 function formatErrors(errors: ValidationError[]): string {

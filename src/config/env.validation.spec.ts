@@ -22,6 +22,26 @@ describe('validate', () => {
     expect(config.REDIS_HOST).toBe('localhost');
     expect(config.REDIS_PORT).toBe(6379);
     expect(config.REDIS_PASSWORD).toBeUndefined();
+    expect(config.SMTP_URL).toBe('smtp://localhost:1025');
+    expect(config.MAIL_FROM).toBe('Alias Online <no-reply@alias.local>');
+  });
+
+  it.each(['smtp://localhost:1025', 'smtps://user:pass@smtp.example.com:465'])(
+    'accepts %s as SMTP_URL',
+    (url) => {
+      expect(validate({ ...required, SMTP_URL: url }).SMTP_URL).toBe(url);
+    },
+  );
+
+  it.each(['http://smtp.example.com', 'smtp.example.com:587', ''])(
+    'rejects %j as SMTP_URL',
+    (url) => {
+      expect(() => validate({ ...required, SMTP_URL: url })).toThrow(/SMTP_URL/);
+    },
+  );
+
+  it('rejects an empty MAIL_FROM', () => {
+    expect(() => validate({ ...required, MAIL_FROM: '' })).toThrow(/MAIL_FROM/);
   });
 
   it('converts numeric strings to numbers', () => {

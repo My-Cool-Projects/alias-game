@@ -12,6 +12,12 @@
           "introspectComments": true
         }
       }
+    ],
+    "assets": [
+      {
+        "include": "email/templates/**/*",
+        "watchAssets": true
+      }
     ]
   }
 }

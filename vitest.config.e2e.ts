@@ -14,6 +14,9 @@ export default defineConfig({
     // LOG_LEVEL: request logs would bury the test report.
     env: { CORS_ORIGINS: 'http://localhost:5173', LOG_LEVEL: 'silent' },
     include: ['**/*.e2e-spec.ts'],
+    // One file at a time: every file starts the whole app, and the apps share the
+    // containers. In parallel, one app's queue workers take another file's jobs.
+    fileParallelism: false,
     // Starting the containers and pulling images the first time takes a while.
     hookTimeout: 120_000,
   },
