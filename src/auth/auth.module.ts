@@ -9,10 +9,16 @@ import { ActivationService } from './activation.service.js';
 import { AuthController } from './auth.controller.js';
 import { EmailToken } from './email-token.entity.js';
 import { EmailTokensRepository } from './email-tokens.repository.js';
+import { RefreshTokenFamily } from './refresh-token-family.entity.js';
+import { RefreshToken } from './refresh-token.entity.js';
 import { RegistrationService } from './registration.service.js';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([EmailToken]), UsersModule, EmailModule],
+  imports: [
+    TypeOrmModule.forFeature([EmailToken, RefreshTokenFamily, RefreshToken]),
+    UsersModule,
+    EmailModule,
+  ],
   controllers: [AuthController],
   providers: [
     RegistrationService,
