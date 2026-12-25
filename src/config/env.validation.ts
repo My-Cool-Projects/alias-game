@@ -15,12 +15,15 @@ import {
   ValidationError,
 } from 'class-validator';
 
+import type { ValueTransform } from '../common/index.js';
+import type { LogLevel } from './config.types.js';
+
 // A serialized browser origin: scheme://host[:port], without path, query, fragment or wildcard.
 const ORIGIN_PATTERN = /^https?:\/\/[a-z0-9.-]+(:\d{1,5})?$/i;
 
 const SMTP_URL_PATTERN = /^smtps?:\/\/\S+$/i;
 
-const toList = ({ value }: { value: unknown }): unknown =>
+const toList: ValueTransform = ({ value }) =>
   typeof value === 'string'
     ? value
         .split(',')
@@ -29,15 +32,14 @@ const toList = ({ value }: { value: unknown }): unknown =>
     : value;
 
 // Only the literal strings "true" and "false" are accepted; anything else fails validation.
-const toBoolean = ({ value }: { value: unknown }): unknown => {
+const toBoolean: ValueTransform = ({ value }) => {
   if (value === 'true') return true;
   if (value === 'false') return false;
   return value;
 };
 
 // An empty value (VAR=) means "not set".
-const emptyToUndefined = ({ value }: { value: unknown }): unknown =>
-  value === '' ? undefined : value;
+const emptyToUndefined: ValueTransform = ({ value }) => (value === '' ? undefined : value);
 
 export enum Environment {
   Development = 'development',
@@ -47,7 +49,6 @@ export enum Environment {
 
 /** Pino log levels, from the most to the least severe; "silent" turns logging off. */
 export const LOG_LEVELS = ['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'] as const;
-export type LogLevel = (typeof LOG_LEVELS)[number];
 
 /**
  * Environment variables the application needs at startup.

@@ -127,9 +127,8 @@ describe('Registration (e2e)', () => {
     expect(response.status).toBe(409);
     expect(response.body).toEqual({
       statusCode: 409,
-      error: 'Conflict',
+      code: 'EMAIL_TAKEN',
       message: 'Email is already registered',
-      errorCode: 'email_taken',
     });
   });
 
@@ -139,7 +138,7 @@ describe('Registration (e2e)', () => {
     const response = await register(valid({ email: 'other@example.com', nickname: 'PLAYER_1' }));
 
     expect(response.status).toBe(409);
-    expect(response.body).toMatchObject({ errorCode: 'nickname_taken' });
+    expect(response.body).toMatchObject({ code: 'NICKNAME_TAKEN' });
     await expect(userByEmail('other@example.com')).resolves.toBeUndefined();
   });
 
@@ -168,7 +167,7 @@ describe('Registration (e2e)', () => {
     const response = await register(valid({ nickname: 'taken' }));
 
     expect(response.status).toBe(409);
-    expect(response.body).toMatchObject({ errorCode: 'nickname_taken' });
+    expect(response.body).toMatchObject({ code: 'NICKNAME_TAKEN' });
     await expect(userByEmail('player@example.com')).resolves.toMatchObject({
       nickname: 'Player_1',
     });
@@ -190,24 +189,25 @@ describe('Registration (e2e)', () => {
   });
 
   it.each([
-    ['without data consent', { dataConsent: false }, 'dataConsent must be accepted'],
-    ['with an invalid email', { email: 'nope' }, 'email must be an email'],
+    [
+      'without data consent',
+      { dataConsent: false },
+      { field: 'dataConsent', code: 'DATA_CONSENT_REQUIRED' },
+    ],
+    ['with an invalid email', { email: 'nope' }, { field: 'email', code: 'INVALID_EMAIL' }],
     [
       'with a short nickname',
       { nickname: 'ab' },
-      'nickname must be longer than or equal to 3 characters',
+      { field: 'nickname', code: 'MIN_STRING_LENGTH_3' },
     ],
-    [
-      'with an unknown language',
-      { uiLocale: 'de' },
-      'uiLocale must be one of the following values: en, ru, uk',
-    ],
-    ['with an extra field', { role: 'admin' }, 'property role should not exist'],
-  ])('answers 400 %s', async (_case, overrides, message) => {
+    ['with an unknown language', { uiLocale: 'de' }, { field: 'uiLocale', code: 'INVALID_LOCALE' }],
+    ['with an extra field', { role: 'admin' }, { field: 'role', code: 'PROPERTY_NOT_ALLOWED' }],
+  ])('answers 400 %s', async (_case, overrides, item) => {
     const response = await register(valid(overrides));
 
     expect(response.status).toBe(400);
-    expect(response.body.message).toContain(message);
+    expect(response.body).toMatchObject({ code: 'VALIDATION_FAILED' });
+    expect(response.body.details).toContainEqual(item);
     await expect(userByEmail('player@example.com')).resolves.toBeUndefined();
   });
 });

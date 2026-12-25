@@ -1,6 +1,6 @@
 import { Equals, IsBoolean, IsIn, ValidateIf } from 'class-validator';
 
-import { LOCALES, type Locale } from '../../common/index.js';
+import { LOCALES, ValidationErrorCode, type Locale } from '../../common/index.js';
 import { IsNickname, IsUserEmail } from '../../users/user.validation.js';
 
 export class RegisterDto {
@@ -19,8 +19,8 @@ export class RegisterDto {
    * Consent to the collection of personal data: must be true.
    * @example true
    */
-  @IsBoolean()
-  @Equals(true, { message: 'dataConsent must be accepted' })
+  @IsBoolean({ message: ValidationErrorCode.MUST_BE_BOOLEAN })
+  @Equals(true, { message: ValidationErrorCode.DATA_CONSENT_REQUIRED })
   dataConsent!: boolean;
 
   /**
@@ -28,6 +28,6 @@ export class RegisterDto {
    * @example en
    */
   @ValidateIf((_, value) => value !== undefined)
-  @IsIn(LOCALES)
+  @IsIn(LOCALES, { message: ValidationErrorCode.INVALID_LOCALE })
   uiLocale?: Locale;
 }

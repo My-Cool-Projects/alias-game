@@ -104,9 +104,8 @@ describe('Account activation (e2e)', () => {
       expect(response.status).toBe(400);
       expect(response.body).toEqual({
         statusCode: 400,
-        error: 'Bad Request',
+        code: 'TOKEN_INVALID',
         message: 'The link is invalid or has already been used',
-        errorCode: 'token_invalid',
       });
       await expect(hasher.verify(PASSWORD, (await user()).passwordHash)).resolves.toBe(true);
     });
@@ -118,7 +117,7 @@ describe('Account activation (e2e)', () => {
       const response = await activate(token);
 
       expect(response.status).toBe(400);
-      expect(response.body).toMatchObject({ errorCode: 'token_expired' });
+      expect(response.body).toMatchObject({ code: 'TOKEN_EXPIRED' });
       await expect(user()).resolves.toMatchObject({ activatedAt: null, passwordHash: null });
     });
 
@@ -129,14 +128,14 @@ describe('Account activation (e2e)', () => {
       const response = await activate(first);
 
       expect(response.status).toBe(400);
-      expect(response.body).toMatchObject({ errorCode: 'token_invalid' });
+      expect(response.body).toMatchObject({ code: 'TOKEN_INVALID' });
     });
 
     it('refuses an unknown link', async () => {
       const response = await activate('not-a-real-token');
 
       expect(response.status).toBe(400);
-      expect(response.body).toMatchObject({ errorCode: 'token_invalid' });
+      expect(response.body).toMatchObject({ code: 'TOKEN_INVALID' });
     });
 
     it('activates once when the same link is sent twice at once', async () => {
@@ -153,25 +152,26 @@ describe('Account activation (e2e)', () => {
       [
         'passwords that do not match',
         { passwordConfirmation: 'something else' },
-        'passwordConfirmation must match password',
+        { field: 'passwordConfirmation', code: 'PASSWORDS_DO_NOT_MATCH' },
       ],
       [
         'a short password',
         { password: 'short', passwordConfirmation: 'short' },
-        'password must be longer than or equal to 8 characters',
+        { field: 'password', code: 'MIN_STRING_LENGTH_8' },
       ],
       [
         'a password over 128 characters',
         { password: 'x'.repeat(129), passwordConfirmation: 'x'.repeat(129) },
-        'password must be shorter than or equal to 128 characters',
+        { field: 'password', code: 'MAX_STRING_LENGTH_128' },
       ],
-    ])('answers 400 for %s and keeps the link usable', async (_case, overrides, message) => {
+    ])('answers 400 for %s and keeps the link usable', async (_case, overrides, item) => {
       const token = await registerAndGetToken();
 
       const response = await activate(token, overrides);
 
       expect(response.status).toBe(400);
-      expect(response.body.message).toContain(message);
+      expect(response.body).toMatchObject({ code: 'VALIDATION_FAILED' });
+      expect(response.body.details).toContainEqual(item);
       await activate(token).expect(204);
     });
 
@@ -203,7 +203,7 @@ describe('Account activation (e2e)', () => {
       const response = await post('activation/resend', { email: 'nobody@example.com' });
 
       expect(response.status).toBe(404);
-      expect(response.body).toMatchObject({ errorCode: 'account_not_found' });
+      expect(response.body).toMatchObject({ code: 'ACCOUNT_NOT_FOUND' });
     });
 
     it('answers 409 for an active account and sends nothing', async () => {
@@ -213,7 +213,7 @@ describe('Account activation (e2e)', () => {
       const response = await post('activation/resend', { email: EMAIL });
 
       expect(response.status).toBe(409);
-      expect(response.body).toMatchObject({ errorCode: 'already_activated' });
+      expect(response.body).toMatchObject({ code: 'ALREADY_ACTIVATED' });
       mailbox.assertNotSent();
     });
   });

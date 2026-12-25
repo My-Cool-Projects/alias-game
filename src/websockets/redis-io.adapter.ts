@@ -7,16 +7,10 @@ import { createAdapter } from '@socket.io/redis-adapter';
 import { Redis } from 'ioredis';
 import { Server, ServerOptions } from 'socket.io';
 
-import { RedisConnectionOptions } from '../redis/redis.options.js';
+import type { RedisIoAdapterOptions } from './websockets.types.js';
 
 /** Largest message a client may send. Chat messages are at most 1000 characters. */
 const MAX_MESSAGE_BYTES = 16 * 1024;
-
-export interface RedisIoAdapterOptions {
-  redis: RedisConnectionOptions;
-  /** Browser origins allowed to open a socket; the same list as CORS_ORIGINS. */
-  allowedOrigins: string[];
-}
 
 /**
  * Browsers always send Origin on a WebSocket handshake, and CORS does not apply

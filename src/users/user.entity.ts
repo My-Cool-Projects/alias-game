@@ -9,12 +9,8 @@ import {
 } from 'typeorm';
 
 import { DEFAULT_LOCALE, LOCALES, sqlStringList, type Locale } from '../common/index.js';
-import {
-  EMAIL_MAX_LENGTH,
-  NICKNAME_MAX_LENGTH,
-  USER_ROLES,
-  type UserRole,
-} from './user.constants.js';
+import { EMAIL_MAX_LENGTH, NICKNAME_MAX_LENGTH, USER_ROLES } from './user.constants.js';
+import type { UserRole } from './user.types.js';
 
 /**
  * A player or administrator account.

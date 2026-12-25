@@ -3,14 +3,7 @@ import type { Mailable, MailRenderContext } from '@nestjs/mail';
 
 import { DEFAULT_LOCALE, type Locale } from '../../common/index.js';
 import { QueuedMail } from '../../email/email.registry.js';
-
-export interface ActivationMailData {
-  /** Frontend page that activates the account; carries the one-time token. */
-  link: string;
-  nickname: string;
-  /** How long the link works, in hours. */
-  validHours: number;
-}
+import type { ActivationMailData } from '../auth.types.js';
 
 const SUBJECTS: Record<Locale, string> = {
   en: 'Activate your Alias Online account',

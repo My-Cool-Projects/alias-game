@@ -9,6 +9,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 
+import { ErrorResponseDto } from '../common/index.js';
 import { ActivationService } from './activation.service.js';
 import { ActivateDto } from './dto/activate.dto.js';
 import { RegisterDto } from './dto/register.dto.js';
@@ -36,11 +37,18 @@ export class AuthController {
   @ApiAcceptedResponse({
     description: 'Account created or updated; the activation email is queued.',
   })
-  @ApiBadRequestResponse({ description: 'Invalid body, or dataConsent is not true.' })
-  @ApiConflictResponse({
+  @ApiBadRequestResponse({
+    type: ErrorResponseDto,
     description:
-      'errorCode "email_taken": an activated account has this email. ' +
-      'errorCode "nickname_taken": another account has this nickname (regardless of case).',
+      'Invalid body: code VALIDATION_FAILED; `details` lists `{ field, code }`, with codes ' +
+      'such as INVALID_EMAIL, MIN_STRING_LENGTH_3, INVALID_NICKNAME_CHARACTERS, ' +
+      'DATA_CONSENT_REQUIRED, INVALID_LOCALE.',
+  })
+  @ApiConflictResponse({
+    type: ErrorResponseDto,
+    description:
+      'code EMAIL_TAKEN: an activated account has this email. ' +
+      'code NICKNAME_TAKEN: another account has this nickname (regardless of case).',
   })
   async register(@Body() body: RegisterDto): Promise<void> {
     await this.registration.register({
@@ -60,9 +68,11 @@ export class AuthController {
   })
   @ApiNoContentResponse({ description: 'Account activated.' })
   @ApiBadRequestResponse({
+    type: ErrorResponseDto,
     description:
-      'Invalid body or passwords that do not match. errorCode "token_invalid": unknown or ' +
-      'already used link. errorCode "token_expired": the link is older than 24 hours.',
+      'Invalid body: code VALIDATION_FAILED; `details` lists `{ field, code }`, with codes ' +
+      'such as MIN_STRING_LENGTH_8, PASSWORDS_DO_NOT_MATCH. code TOKEN_INVALID: unknown or ' +
+      'already used link. code TOKEN_EXPIRED: the link is older than 24 hours.',
   })
   async activate(@Body() body: ActivateDto): Promise<void> {
     await this.activation.activate(body.token, body.password);
@@ -75,11 +85,20 @@ export class AuthController {
     description: 'Emails a new activation link; the previous one stops working.',
   })
   @ApiAcceptedResponse({ description: 'The activation email is queued.' })
-  @ApiBadRequestResponse({ description: 'Invalid body.' })
-  @ApiNotFoundResponse({
-    description: 'errorCode "account_not_found": no account with this email.',
+  @ApiBadRequestResponse({
+    type: ErrorResponseDto,
+    description:
+      'Invalid body: code VALIDATION_FAILED; `details` lists `{ field, code }`, ' +
+      'with codes such as INVALID_EMAIL.',
   })
-  @ApiConflictResponse({ description: 'errorCode "already_activated": the account is active.' })
+  @ApiNotFoundResponse({
+    type: ErrorResponseDto,
+    description: 'code ACCOUNT_NOT_FOUND: no account with this email.',
+  })
+  @ApiConflictResponse({
+    type: ErrorResponseDto,
+    description: 'code ALREADY_ACTIVATED: the account is active.',
+  })
   async resendActivation(@Body() body: ResendActivationDto): Promise<void> {
     await this.activation.resend(body.email);
   }

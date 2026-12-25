@@ -1,0 +1,32 @@
+import type { Locale } from '../common/index.js';
+import type { AUTH_ERROR_CODES, EMAIL_TOKEN_PURPOSES } from './auth.constants.js';
+
+/** What a link sent by email does. */
+export type EmailTokenPurpose = (typeof EMAIL_TOKEN_PURPOSES)[number];
+
+/** Values of `code` in auth error bodies. */
+export type AuthErrorCode = (typeof AUTH_ERROR_CODES)[keyof typeof AUTH_ERROR_CODES];
+
+/** A token just issued for an email link. */
+export interface IssuedEmailToken {
+  id: string;
+  /** The token for the link. Not stored: only its hash is. */
+  token: string;
+  expiresAt: Date;
+}
+
+/** What RegistrationService.register() takes. */
+export interface Registration {
+  email: string;
+  nickname: string;
+  uiLocale?: Locale;
+}
+
+/** Data of the activation email. */
+export interface ActivationMailData {
+  /** Frontend page that activates the account; carries the one-time token. */
+  link: string;
+  nickname: string;
+  /** How long the link works, in hours. */
+  validHours: number;
+}

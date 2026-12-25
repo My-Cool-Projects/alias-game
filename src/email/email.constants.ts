@@ -1,6 +1,5 @@
 import type { DefaultJobOptions } from 'bullmq';
 
-import type { Locale } from '../common/index.js';
 import { DEFAULT_JOB_OPTIONS } from '../queue/queue.options.js';
 
 /** The BullMQ queue every email goes through. */
@@ -19,11 +18,3 @@ export const MAIL_JOB_OPTIONS: DefaultJobOptions = {
   removeOnComplete: true,
   removeOnFail: { age: 24 * HOUR_SECONDS },
 };
-
-/** What a mail job stores: everything the worker needs to render and send the mail. */
-export interface MailJobData<TData = unknown> {
-  to: string;
-  locale: Locale;
-  /** The mail class's data. Must survive JSON: dates arrive as strings. */
-  data: TData;
-}

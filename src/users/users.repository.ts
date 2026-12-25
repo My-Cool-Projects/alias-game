@@ -3,23 +3,9 @@ import { InjectRepository } from '@nestjs/typeorm';
 
 import { EntityManager, Repository } from 'typeorm';
 
-import { normalizeEmail, normalizeNickname, type Locale } from '../common/index.js';
+import { normalizeEmail, normalizeNickname } from '../common/index.js';
 import { User } from './user.entity.js';
-
-/** A user created at registration: no password until activation. */
-export interface NewUser {
-  email: string;
-  nickname: string;
-  uiLocale: Locale;
-  dataConsentAt: Date;
-}
-
-/** What a repeated registration of a not yet activated account changes. */
-export interface RegistrationChanges {
-  nickname: string;
-  uiLocale: Locale;
-  dataConsentAt: Date;
-}
+import type { NewUser, RegistrationChanges } from './user.types.js';
 
 /**
  * Queries on the users table. Other modules use this instead of the TypeORM

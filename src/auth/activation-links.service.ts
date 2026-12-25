@@ -1,27 +1,15 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
 import { EntityManager } from 'typeorm';
 
-import type { Locale } from '../common/index.js';
-import { EnvironmentVariables } from '../config/env.validation.js';
+import type { AppConfig } from '../config/config.types.js';
 import { MailQueue } from '../email/mail.queue.js';
-import { EmailTokensRepository, type IssuedEmailToken } from './email-tokens.repository.js';
+import type { UserMailRecipient } from '../users/user.types.js';
+import { ACTIVATION_PATH, ACTIVATION_TTL_HOURS, ACTIVATION_TTL_MS } from './auth.constants.js';
+import type { IssuedEmailToken } from './auth.types.js';
+import { EmailTokensRepository } from './email-tokens.repository.js';
 import { ActivationMail } from './mails/activation.mail.js';
-
-/** How long an activation link works. */
-export const ACTIVATION_TTL_HOURS = 24;
-const ACTIVATION_TTL_MS = ACTIVATION_TTL_HOURS * 60 * 60 * 1000;
-
-/** Frontend page that activates an account: FRONTEND_URL/activate?token=... */
-export const ACTIVATION_PATH = '/activate';
-
-/** Who gets the activation email. */
-export interface ActivationRecipient {
-  email: string;
-  nickname: string;
-  uiLocale: Locale;
-}
 
 /**
  * Activation links, used by registration, by "send the link again" and by a
@@ -34,7 +22,8 @@ export class ActivationLinksService {
   constructor(
     private readonly emailTokens: EmailTokensRepository,
     private readonly mailQueue: MailQueue,
-    private readonly config: ConfigService<EnvironmentVariables, true>,
+    // Explicit token: decorator metadata cannot name a type alias.
+    @Inject(ConfigService) private readonly config: AppConfig,
   ) {}
 
   /** A new activation token; the user's previous unused ones stop working. */
@@ -43,7 +32,7 @@ export class ActivationLinksService {
   }
 
   /** Queues the activation email with the token's link. */
-  async send(recipient: ActivationRecipient, token: IssuedEmailToken): Promise<void> {
+  async send(recipient: UserMailRecipient, token: IssuedEmailToken): Promise<void> {
     await this.mailQueue.enqueue(ActivationMail, {
       to: recipient.email,
       locale: recipient.uiLocale,

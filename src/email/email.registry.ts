@@ -1,11 +1,4 @@
-import type { Type } from '@nestjs/common';
-import type { Mailable } from '@nestjs/mail';
-
-/** A mail class: `@Injectable()`, implements `Mailable<TData>`. */
-export type MailClass<TData = any> = Type<Mailable<TData>>;
-
-/** The data a mail class renders: the first parameter of its render(). */
-export type MailDataOf<M extends MailClass> = Parameters<InstanceType<M>['render']>[0];
+import type { MailClass } from './email.types.js';
 
 const mailsByName = new Map<string, MailClass>();
 const names = new WeakMap<MailClass, string>();

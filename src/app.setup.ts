@@ -1,7 +1,9 @@
 import { INestApplication, VersioningType } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { HttpAdapterHost } from '@nestjs/core';
 
-import { EnvironmentVariables } from './config/env.validation.js';
+import { ApiExceptionFilter } from './common/index.js';
+import type { AppConfig } from './config/config.types.js';
 import { redisOptionsFromConfig } from './redis/redis.options.js';
 import { RedisIoAdapter } from './websockets/redis-io.adapter.js';
 
@@ -10,7 +12,7 @@ import { RedisIoAdapter } from './websockets/redis-io.adapter.js';
  * as the running application. Must run before app.init() / app.listen().
  */
 export function configureApp(app: INestApplication): void {
-  const config = app.get<ConfigService<EnvironmentVariables, true>>(ConfigService);
+  const config = app.get<AppConfig>(ConfigService);
   const allowedOrigins = config.get('CORS_ORIGINS', { infer: true });
 
   // Security headers (same set and defaults as helmet 8), on every response
@@ -32,6 +34,9 @@ export function configureApp(app: INestApplication): void {
   // REST routes are served as /api/v1/...; the probes stay at /health and /ready.
   app.setGlobalPrefix('api', { exclude: ['health', 'ready'] });
   app.enableVersioning({ type: VersioningType.URI, defaultVersion: '1' });
+
+  // One error body for every HTTP error: { statusCode, code, message, details? }.
+  app.useGlobalFilters(new ApiExceptionFilter(app.get(HttpAdapterHost)));
 }
 
 /**
@@ -39,7 +44,7 @@ export function configureApp(app: INestApplication): void {
  * before the gateways start. Must be awaited before app.init() / app.listen().
  */
 export async function configureWebSockets(app: INestApplication): Promise<void> {
-  const config = app.get<ConfigService<EnvironmentVariables, true>>(ConfigService);
+  const config = app.get<AppConfig>(ConfigService);
 
   const adapter = new RedisIoAdapter(app, {
     redis: redisOptionsFromConfig(config),

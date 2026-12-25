@@ -2,7 +2,7 @@ import { BullModule } from '@nestjs/bullmq';
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
-import { EnvironmentVariables } from '../config/env.validation.js';
+import type { AppConfig } from '../config/config.types.js';
 import { redisOptionsFromConfig } from '../redis/redis.options.js';
 import { DEFAULT_JOB_OPTIONS, QUEUE_PREFIX } from './queue.options.js';
 
@@ -16,7 +16,7 @@ import { DEFAULT_JOB_OPTIONS, QUEUE_PREFIX } from './queue.options.js';
   imports: [
     BullModule.forRootAsync({
       inject: [ConfigService],
-      useFactory: (config: ConfigService<EnvironmentVariables, true>) => ({
+      useFactory: (config: AppConfig) => ({
         connection: redisOptionsFromConfig(config),
         prefix: QUEUE_PREFIX,
         defaultJobOptions: DEFAULT_JOB_OPTIONS,

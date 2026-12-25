@@ -5,7 +5,8 @@ import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { FileTemplateEngine, MailModule, SmtpTransport } from '@nestjs/mail';
 
-import { Environment, EnvironmentVariables } from '../config/env.validation.js';
+import type { AppConfig } from '../config/config.types.js';
+import { Environment } from '../config/env.validation.js';
 import { MAIL_JOB_OPTIONS, MAIL_QUEUE } from './email.constants.js';
 import { MailProcessor } from './mail.processor.js';
 import { MailQueue } from './mail.queue.js';
@@ -23,7 +24,7 @@ export const MAIL_TEMPLATES_DIR = join(import.meta.dirname, 'templates');
     MailModule.forRootAsync({
       isGlobal: false,
       inject: [ConfigService],
-      useFactory: (config: ConfigService<EnvironmentVariables, true>) => ({
+      useFactory: (config: AppConfig) => ({
         transport: new SmtpTransport({
           url: config.get('SMTP_URL', { infer: true }),
           pool: true,

@@ -1,18 +1,7 @@
 import { DataSourceOptions } from 'typeorm';
 
-import { EnvironmentVariables } from '../config/env.validation.js';
+import type { DatabaseEnvironment } from './database.types.js';
 import { SafeTypeOrmLogger } from './typeorm.logger.js';
-
-type DatabaseEnvironment = Pick<
-  EnvironmentVariables,
-  | 'DATABASE_HOST'
-  | 'DATABASE_PORT'
-  | 'DATABASE_USER'
-  | 'DATABASE_PASSWORD'
-  | 'DATABASE_NAME'
-  | 'DATABASE_SSL'
-  | 'DATABASE_POOL_SIZE'
->;
 
 /**
  * PostgreSQL connection options shared by the Nest application and, later,

@@ -3,14 +3,8 @@ import { Injectable } from '@nestjs/common';
 import { EntityManager, IsNull } from 'typeorm';
 
 import { generateToken, hashToken } from '../common/index.js';
-import { EmailToken, type EmailTokenPurpose } from './email-token.entity.js';
-
-export interface IssuedEmailToken {
-  id: string;
-  /** The token for the link. Not stored: only its hash is. */
-  token: string;
-  expiresAt: Date;
-}
+import type { EmailTokenPurpose, IssuedEmailToken } from './auth.types.js';
+import { EmailToken } from './email-token.entity.js';
 
 /** Queries on email_tokens. Methods take the transaction's EntityManager. */
 @Injectable()
