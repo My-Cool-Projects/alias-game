@@ -11,12 +11,12 @@ import { User } from './user.entity.js';
 export class UsersRepository {
   constructor(@InjectRepository(User) private readonly users: Repository<User>) {}
 
-  findById(id: string): Promise<User | null> {
-    return this.users.findOneBy({ id });
+  async findById(id: string): Promise<User | null> {
+    return await this.users.findOneBy({ id });
   }
 
   /** Emails are stored lower-cased, so the lookup ignores case and surrounding spaces. */
-  findByEmail(email: string): Promise<User | null> {
-    return this.users.findOneBy({ email: normalizeEmail(email) });
+  async findByEmail(email: string): Promise<User | null> {
+    return await this.users.findOneBy({ email: normalizeEmail(email) });
   }
 }
