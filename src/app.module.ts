@@ -4,6 +4,7 @@ import { APP_PIPE } from '@nestjs/core';
 
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
+import { AuthModule } from './auth/auth.module.js';
 import { validate } from './config/env.validation.js';
 import { DatabaseModule } from './database/database.module.js';
 import { EmailModule } from './email/email.module.js';
@@ -28,6 +29,7 @@ import { UsersModule } from './users/users.module.js';
     EmailModule,
     HealthModule,
     UsersModule,
+    AuthModule,
     GameModule,
   ],
   controllers: [AppController],

@@ -82,6 +82,12 @@ export class EnvironmentVariables {
   })
   CORS_ORIGINS: string[] = [];
 
+  /** Origin of the web app: links in emails (account activation, password reset) point there. */
+  @Matches(ORIGIN_PATTERN, {
+    message: 'FRONTEND_URL must be an origin like https://example.com[:port]',
+  })
+  FRONTEND_URL: string = 'http://localhost:5173';
+
   /** Serves Swagger UI at /api/docs and the OpenAPI document at /api/docs-json. Keep false in production. */
   @Transform(toBoolean)
   @IsBoolean()

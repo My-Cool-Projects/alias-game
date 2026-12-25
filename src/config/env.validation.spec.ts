@@ -22,6 +22,7 @@ describe('validate', () => {
     expect(config.REDIS_HOST).toBe('localhost');
     expect(config.REDIS_PORT).toBe(6379);
     expect(config.REDIS_PASSWORD).toBeUndefined();
+    expect(config.FRONTEND_URL).toBe('http://localhost:5173');
     expect(config.SMTP_URL).toBe('smtp://localhost:1025');
     expect(config.MAIL_FROM).toBe('Alias Online <no-reply@alias.local>');
   });
@@ -37,6 +38,13 @@ describe('validate', () => {
     'rejects %j as SMTP_URL',
     (url) => {
       expect(() => validate({ ...required, SMTP_URL: url })).toThrow(/SMTP_URL/);
+    },
+  );
+
+  it.each(['https://alias.example.com/app', 'alias.example.com', ''])(
+    'rejects %j as FRONTEND_URL',
+    (url) => {
+      expect(() => validate({ ...required, FRONTEND_URL: url })).toThrow(/FRONTEND_URL/);
     },
   );
 

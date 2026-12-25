@@ -1,6 +1,7 @@
 import { DataSourceOptions } from 'typeorm';
 
 import { EnvironmentVariables } from '../config/env.validation.js';
+import { SafeTypeOrmLogger } from './typeorm.logger.js';
 
 type DatabaseEnvironment = Pick<
   EnvironmentVariables,
@@ -41,5 +42,7 @@ export function buildDataSourceOptions(env: DatabaseEnvironment): DataSourceOpti
     installExtensions: false,
     uuidExtension: 'pgcrypto',
     logging: ['error', 'warn', 'migration'],
+    // Writes failed queries without their parameters (emails, hashes).
+    logger: new SafeTypeOrmLogger(),
   };
 }

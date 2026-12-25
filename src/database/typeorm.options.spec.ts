@@ -1,3 +1,4 @@
+import { SafeTypeOrmLogger } from './typeorm.logger.js';
 import { buildDataSourceOptions } from './typeorm.options.js';
 
 describe('buildDataSourceOptions', () => {
@@ -33,6 +34,10 @@ describe('buildDataSourceOptions', () => {
       installExtensions: false,
       uuidExtension: 'pgcrypto',
     });
+  });
+
+  it('logs through the logger that drops query parameters', () => {
+    expect(buildDataSourceOptions(env).logger).toBeInstanceOf(SafeTypeOrmLogger);
   });
 
   it('keeps the default naming strategy so columns stay camelCase', () => {
