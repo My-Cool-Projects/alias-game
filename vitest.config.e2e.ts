@@ -11,7 +11,8 @@ export default defineConfig({
     // containers.env.ts points the app at the containers.
     setupFiles: ['reflect-metadata', './test/setup/containers.env.ts'],
     // Read by ConfigModule when AppModule is imported, before any test code runs.
-    env: { CORS_ORIGINS: 'http://localhost:5173' },
+    // LOG_LEVEL: request logs would bury the test report.
+    env: { CORS_ORIGINS: 'http://localhost:5173', LOG_LEVEL: 'silent' },
     include: ['**/*.e2e-spec.ts'],
     // Starting the containers and pulling images the first time takes a while.
     hookTimeout: 120_000,

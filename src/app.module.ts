@@ -8,6 +8,7 @@ import { validate } from './config/env.validation.js';
 import { DatabaseModule } from './database/database.module.js';
 import { GameModule } from './game/game.module.js';
 import { HealthModule } from './health/health.module.js';
+import { LoggingModule } from './logging/logging.module.js';
 import { QueueModule } from './queue/queue.module.js';
 import { RedisModule } from './redis/redis.module.js';
 
@@ -18,6 +19,7 @@ import { RedisModule } from './redis/redis.module.js';
       cache: true,
       validate,
     }),
+    LoggingModule,
     DatabaseModule,
     RedisModule,
     QueueModule,

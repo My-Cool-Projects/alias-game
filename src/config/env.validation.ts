@@ -3,6 +3,7 @@ import {
   IsArray,
   IsBoolean,
   IsEnum,
+  IsIn,
   IsInt,
   IsNotEmpty,
   IsOptional,
@@ -42,6 +43,10 @@ export enum Environment {
   Test = 'test',
 }
 
+/** Pino log levels, from the most to the least severe; "silent" turns logging off. */
+export const LOG_LEVELS = ['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'] as const;
+export type LogLevel = (typeof LOG_LEVELS)[number];
+
 /**
  * Environment variables the application needs at startup.
  * Defaults are set with property initializers; values are converted explicitly
@@ -56,6 +61,12 @@ export class EnvironmentVariables {
   @Min(0)
   @Max(65535)
   PORT: number = 3000;
+
+  /** Minimum level written to the log. Not set: debug in development, info elsewhere. */
+  @Transform(emptyToUndefined)
+  @IsOptional()
+  @IsIn(LOG_LEVELS)
+  LOG_LEVEL?: LogLevel;
 
   /**
    * Comma-separated browser origins of the frontend. Used both for CORS and as

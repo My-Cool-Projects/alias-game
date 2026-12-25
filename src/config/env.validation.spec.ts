@@ -90,6 +90,22 @@ describe('validate', () => {
     expect(validate({ ...required, REDIS_PASSWORD: '' }).REDIS_PASSWORD).toBeUndefined();
   });
 
+  it('leaves LOG_LEVEL unset by default', () => {
+    expect(validate(required).LOG_LEVEL).toBeUndefined();
+  });
+
+  it('treats an empty LOG_LEVEL as not set', () => {
+    expect(validate({ ...required, LOG_LEVEL: '' }).LOG_LEVEL).toBeUndefined();
+  });
+
+  it.each(['warn', 'silent'])('accepts LOG_LEVEL=%s', (level) => {
+    expect(validate({ ...required, LOG_LEVEL: level }).LOG_LEVEL).toBe(level);
+  });
+
+  it.each(['verbose', 'WARN'])('rejects LOG_LEVEL=%s', (level) => {
+    expect(() => validate({ ...required, LOG_LEVEL: level })).toThrow(/LOG_LEVEL/);
+  });
+
   it('rejects an invalid REDIS_PORT', () => {
     expect(() => validate({ ...required, REDIS_PORT: '0' })).toThrow(/REDIS_PORT/);
   });
