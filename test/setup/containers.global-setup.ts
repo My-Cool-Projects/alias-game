@@ -1,11 +1,13 @@
-import { join } from 'node:path';
+/// <reference types="vite/client" />
 
 import { PostgreSqlContainer, StartedPostgreSqlContainer } from '@testcontainers/postgresql';
 import { RedisContainer, StartedRedisContainer } from '@testcontainers/redis';
-import { DataSource } from 'typeorm';
+import { DataSource, type MigrationInterface } from 'typeorm';
 import type { TestProject } from 'vitest/node';
 
 import { buildDataSourceOptions } from '../../src/database/typeorm.options.js';
+
+type MigrationClass = new () => MigrationInterface;
 
 // Same major versions as docker/local/docker-compose.yml.
 const POSTGRES_IMAGE = 'postgres:18-alpine';
@@ -45,11 +47,19 @@ export default async function setup({ provide }: TestProject): Promise<() => Pro
   };
 
   // Tests run against the schema the migrations produce, as in production.
+  // Migration classes are loaded through Vite: TypeORM's own import() of a
+  // .ts path runs on plain Node, which cannot load TypeScript-only syntax
+  // (decorators, type imports). No entities: migrations don't need them.
+  const migrationModules = import.meta.glob<Record<string, MigrationClass>>(
+    '../../src/database/migrations/*.ts',
+    {
+      eager: true,
+    },
+  );
   const dataSource = new DataSource({
     ...buildDataSourceOptions(database),
     logging: ['error'],
-    entities: [join(import.meta.dirname, '..', '..', 'src', '**', '*.entity.ts')],
-    migrations: [join(import.meta.dirname, '..', '..', 'src', 'database', 'migrations', '*.ts')],
+    migrations: Object.values(migrationModules).flatMap((module) => Object.values(module)),
     migrationsTableName: 'migrations',
   });
   await dataSource.initialize();
