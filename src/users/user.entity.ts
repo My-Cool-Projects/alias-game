@@ -8,18 +8,13 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
+import { DEFAULT_LOCALE, LOCALES, sqlStringList, type Locale } from '../common/index.js';
 import {
-  DEFAULT_UI_LOCALE,
   EMAIL_MAX_LENGTH,
   NICKNAME_MAX_LENGTH,
-  UI_LOCALES,
   USER_ROLES,
-  type UiLocale,
   type UserRole,
 } from './user.constants.js';
-
-const sqlList = (values: readonly string[]): string =>
-  values.map((value) => `'${value}'`).join(', ');
 
 /**
  * A player or administrator account.
@@ -34,8 +29,8 @@ const sqlList = (values: readonly string[]): string =>
 // The application stores email lower-cased, so a plain unique index is case-insensitive.
 @Check('usersEmailLowerCheck', `"email" = lower("email")`)
 @Check('usersNicknameNormCheck', `"nicknameNorm" = lower("nickname")`)
-@Check('usersRoleCheck', `"role" IN (${sqlList(USER_ROLES)})`)
-@Check('usersUiLocaleCheck', `"uiLocale" IN (${sqlList(UI_LOCALES)})`)
+@Check('usersRoleCheck', `"role" IN (${sqlStringList(USER_ROLES)})`)
+@Check('usersUiLocaleCheck', `"uiLocale" IN (${sqlStringList(LOCALES)})`)
 export class User {
   @PrimaryGeneratedColumn('uuid', { primaryKeyConstraintName: 'usersPk' })
   id!: string;
@@ -61,8 +56,8 @@ export class User {
   @Column({ type: 'varchar', length: 10, default: 'player' })
   role!: UserRole;
 
-  @Column({ type: 'varchar', length: 2, default: DEFAULT_UI_LOCALE })
-  uiLocale!: UiLocale;
+  @Column({ type: 'varchar', length: 2, default: DEFAULT_LOCALE })
+  uiLocale!: Locale;
 
   /** When the user agreed to the collection of personal data (registration checkbox). */
   @Column({ type: 'timestamptz' })

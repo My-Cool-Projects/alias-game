@@ -1,0 +1,5 @@
+// Functions, types and constants shared across feature modules.
+// Plain code only: no Nest modules or providers here.
+export * from './constants/locales.js';
+export * from './database/sql.js';
+export * from './utils/normalize.js';

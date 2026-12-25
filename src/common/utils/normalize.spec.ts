@@ -1,4 +1,4 @@
-import { normalizeEmail, normalizeNickname } from './users.repository.js';
+import { normalizeEmail, normalizeNickname } from './normalize.js';
 
 describe('normalizeEmail', () => {
   it('lower-cases and trims the address', () => {
