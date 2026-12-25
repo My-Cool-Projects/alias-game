@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
-import { EnvironmentVariables } from '../config/env.validation.js';
+import type { AppConfig } from '../config/config.types.js';
 import { shouldRetryConnection } from './connection-retry.js';
 import { buildDataSourceOptions } from './typeorm.options.js';
 
@@ -10,7 +10,7 @@ import { buildDataSourceOptions } from './typeorm.options.js';
   imports: [
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
-      useFactory: (config: ConfigService<EnvironmentVariables, true>) => ({
+      useFactory: (config: AppConfig) => ({
         ...buildDataSourceOptions({
           DATABASE_HOST: config.get('DATABASE_HOST', { infer: true }),
           DATABASE_PORT: config.get('DATABASE_PORT', { infer: true }),

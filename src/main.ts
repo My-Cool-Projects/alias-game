@@ -8,7 +8,7 @@ import { Logger } from 'nestjs-pino';
 
 import { AppModule } from './app.module.js';
 import { configureApp, configureWebSockets } from './app.setup.js';
-import { EnvironmentVariables } from './config/env.validation.js';
+import type { AppConfig } from './config/config.types.js';
 import { setupSwagger, SWAGGER_PATH } from './docs/swagger.setup.js';
 
 async function bootstrap() {
@@ -19,7 +19,7 @@ async function bootstrap() {
   await configureWebSockets(app);
   app.enableShutdownHooks();
 
-  const config = app.get<ConfigService<EnvironmentVariables, true>>(ConfigService);
+  const config = app.get<AppConfig>(ConfigService);
   const swaggerEnabled = config.get('SWAGGER_ENABLED', { infer: true });
   if (swaggerEnabled) {
     setupSwagger(app);

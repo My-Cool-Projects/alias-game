@@ -1,20 +1,5 @@
-import { ConfigService } from '@nestjs/config';
-
-import { EnvironmentVariables } from '../config/env.validation.js';
-
-/**
- * Plain connection options, structurally compatible with both ioredis'
- * RedisOptions and BullMQ's connection options (their types differ).
- */
-export interface RedisConnectionOptions {
-  host: string;
-  port: number;
-  password?: string;
-  connectionName: string;
-  connectTimeout: number;
-}
-
-type RedisEnvironment = Pick<EnvironmentVariables, 'REDIS_HOST' | 'REDIS_PORT' | 'REDIS_PASSWORD'>;
+import type { AppConfig } from '../config/config.types.js';
+import type { RedisConnectionOptions, RedisEnvironment } from './redis.types.js';
 
 /**
  * Connection options shared by every Redis client of the application
@@ -32,9 +17,7 @@ export function buildRedisOptions(env: RedisEnvironment): RedisConnectionOptions
 }
 
 /** The same options, read from the validated configuration. */
-export function redisOptionsFromConfig(
-  config: ConfigService<EnvironmentVariables, true>,
-): RedisConnectionOptions {
+export function redisOptionsFromConfig(config: AppConfig): RedisConnectionOptions {
   return buildRedisOptions({
     REDIS_HOST: config.get('REDIS_HOST', { infer: true }),
     REDIS_PORT: config.get('REDIS_PORT', { infer: true }),

@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config';
 
 import { LoggerModule } from 'nestjs-pino';
 
-import { EnvironmentVariables } from '../config/env.validation.js';
+import type { AppConfig } from '../config/config.types.js';
 import { pinoHttpOptionsFromConfig } from './logging.options.js';
 
 /**
@@ -15,7 +15,7 @@ import { pinoHttpOptionsFromConfig } from './logging.options.js';
   imports: [
     LoggerModule.forRootAsync({
       inject: [ConfigService],
-      useFactory: (config: ConfigService<EnvironmentVariables, true>) => ({
+      useFactory: (config: AppConfig) => ({
         pinoHttp: pinoHttpOptionsFromConfig(config),
       }),
     }),

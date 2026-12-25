@@ -1,11 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
-import { ConfigService } from '@nestjs/config';
-
 import type { Options } from 'pino-http';
 
-import { Environment, EnvironmentVariables } from '../config/env.validation.js';
+import type { AppConfig } from '../config/config.types.js';
+import { Environment } from '../config/env.validation.js';
+import type { LoggingEnvironment } from './logging.types.js';
 
 /** Header that carries the request ID in both directions. */
 export const REQUEST_ID_HEADER = 'x-request-id';
@@ -26,8 +26,6 @@ export const REDACTED_PATHS = [
   '*.accessToken',
   '*.refreshToken',
 ];
-
-type LoggingEnvironment = Pick<EnvironmentVariables, 'NODE_ENV' | 'LOG_LEVEL'>;
 
 /**
  * Reuses an incoming X-Request-Id only when it is a UUID, so a client cannot
@@ -62,9 +60,7 @@ export function buildPinoHttpOptions(env: LoggingEnvironment): Options {
 }
 
 /** The same options, read from the validated configuration. */
-export function pinoHttpOptionsFromConfig(
-  config: ConfigService<EnvironmentVariables, true>,
-): Options {
+export function pinoHttpOptionsFromConfig(config: AppConfig): Options {
   return buildPinoHttpOptions({
     NODE_ENV: config.get('NODE_ENV', { infer: true }),
     LOG_LEVEL: config.get('LOG_LEVEL', { infer: true }),

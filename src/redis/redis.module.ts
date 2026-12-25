@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config';
 
 import { Redis } from 'ioredis';
 
-import { EnvironmentVariables } from '../config/env.validation.js';
+import type { AppConfig } from '../config/config.types.js';
 import { redisOptionsFromConfig } from './redis.options.js';
 
 /** Injection token of the shared general-purpose Redis client. */
@@ -20,7 +20,7 @@ export const REDIS_CLIENT = Symbol('REDIS_CLIENT');
     {
       provide: REDIS_CLIENT,
       inject: [ConfigService],
-      useFactory: (config: ConfigService<EnvironmentVariables, true>): Redis => {
+      useFactory: (config: AppConfig): Redis => {
         const logger = new Logger('RedisClient');
         const client = new Redis(redisOptionsFromConfig(config));
         // Without a listener ioredis reports errors as unhandled; it reconnects on its own.
