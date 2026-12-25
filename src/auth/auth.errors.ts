@@ -1,31 +1,34 @@
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 
-import { errorWithCode } from '../common/index.js';
 import { AUTH_ERROR_CODES } from './auth.constants.js';
 
+// The message is English text for developers; the frontend shows `errorCode`.
+
 export const emailTaken = () =>
-  errorWithCode(ConflictException, AUTH_ERROR_CODES.emailTaken, 'Email is already registered');
+  new ConflictException('Email is already registered', {
+    errorCode: AUTH_ERROR_CODES.emailTaken,
+  });
 
 export const nicknameTaken = () =>
-  errorWithCode(ConflictException, AUTH_ERROR_CODES.nicknameTaken, 'Nickname is already taken');
+  new ConflictException('Nickname is already taken', {
+    errorCode: AUTH_ERROR_CODES.nicknameTaken,
+  });
 
 /** An unknown or already used link. */
 export const tokenInvalid = () =>
-  errorWithCode(
-    BadRequestException,
-    AUTH_ERROR_CODES.tokenInvalid,
-    'The link is invalid or has already been used',
-  );
+  new BadRequestException('The link is invalid or has already been used', {
+    errorCode: AUTH_ERROR_CODES.tokenInvalid,
+  });
 
 export const tokenExpired = () =>
-  errorWithCode(BadRequestException, AUTH_ERROR_CODES.tokenExpired, 'The link has expired');
+  new BadRequestException('The link has expired', { errorCode: AUTH_ERROR_CODES.tokenExpired });
 
 export const accountNotFound = () =>
-  errorWithCode(NotFoundException, AUTH_ERROR_CODES.accountNotFound, 'No account with this email');
+  new NotFoundException('No account with this email', {
+    errorCode: AUTH_ERROR_CODES.accountNotFound,
+  });
 
 export const alreadyActivated = () =>
-  errorWithCode(
-    ConflictException,
-    AUTH_ERROR_CODES.alreadyActivated,
-    'The account is already activated',
-  );
+  new ConflictException('The account is already activated', {
+    errorCode: AUTH_ERROR_CODES.alreadyActivated,
+  });

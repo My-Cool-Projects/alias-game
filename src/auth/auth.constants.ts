@@ -1,14 +1,14 @@
 /** What a link sent by email does. */
 export const EMAIL_TOKEN_PURPOSES = ['activation', 'passwordReset'] as const;
 
-/** Values of `errorCode` in auth error bodies (see errorWithCode). */
+/** Values of `errorCode` in auth error bodies (see auth.errors.ts). */
 export const AUTH_ERROR_CODES = {
-  emailTaken: 'email_taken',
-  nicknameTaken: 'nickname_taken',
-  tokenInvalid: 'token_invalid',
-  tokenExpired: 'token_expired',
-  accountNotFound: 'account_not_found',
-  alreadyActivated: 'already_activated',
+  emailTaken: 'EMAIL_TAKEN',
+  nicknameTaken: 'NICKNAME_TAKEN',
+  tokenInvalid: 'TOKEN_INVALID',
+  tokenExpired: 'TOKEN_EXPIRED',
+  accountNotFound: 'ACCOUNT_NOT_FOUND',
+  alreadyActivated: 'ALREADY_ACTIVATED',
 } as const;
 
 /** How long an activation link works. */
