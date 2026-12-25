@@ -47,6 +47,7 @@
     "migration:show": "npm run build && npm run typeorm -- migration:show -d dist/database/data-source.js"
   },
   "dependencies": {
+    "@nestjs/authentication": "^1.1.0",
     "@nestjs/bullmq": "^12.1.0",
     "@nestjs/common": "^12.0.1",
     "@nestjs/config": "^12.1.2",

@@ -1,34 +1,17 @@
 import { Injectable } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 
 import { DataSource } from 'typeorm';
 
 import { DEFAULT_LOCALE, uniqueViolationConstraint, type Locale } from '../common/index.js';
-import { EnvironmentVariables } from '../config/env.validation.js';
-import { MailQueue } from '../email/mail.queue.js';
 import { UsersRepository } from '../users/users.repository.js';
+import { ActivationLinksService, type ActivationRecipient } from './activation-links.service.js';
 import { emailTaken, nicknameTaken } from './auth.errors.js';
-import { EmailTokensRepository, type IssuedEmailToken } from './email-tokens.repository.js';
-import { ActivationMail } from './mails/activation.mail.js';
-
-/** How long an activation link works. */
-export const ACTIVATION_TTL_HOURS = 24;
-const ACTIVATION_TTL_MS = ACTIVATION_TTL_HOURS * 60 * 60 * 1000;
-
-/** Frontend page that activates an account: FRONTEND_URL/activate?token=... */
-export const ACTIVATION_PATH = '/activate';
+import type { IssuedEmailToken } from './email-tokens.repository.js';
 
 export interface Registration {
   email: string;
   nickname: string;
   uiLocale?: Locale;
-}
-
-interface RegisteredUser {
-  email: string;
-  nickname: string;
-  uiLocale: Locale;
-  token: IssuedEmailToken;
 }
 
 /**
@@ -41,29 +24,18 @@ export class RegistrationService {
   constructor(
     private readonly dataSource: DataSource,
     private readonly users: UsersRepository,
-    private readonly emailTokens: EmailTokensRepository,
-    private readonly mailQueue: MailQueue,
-    private readonly config: ConfigService<EnvironmentVariables, true>,
+    private readonly activationLinks: ActivationLinksService,
   ) {}
 
   async register(registration: Registration): Promise<void> {
-    const registered = await this.saveRegistration(registration);
-
-    // Queued after the commit: never wait for Redis inside a transaction. If this
-    // fails, registering again sends a new link.
-    await this.mailQueue.enqueue(ActivationMail, {
-      to: registered.email,
-      locale: registered.uiLocale,
-      data: {
-        link: this.activationLink(registered.token.token),
-        nickname: registered.nickname,
-        validHours: ACTIVATION_TTL_HOURS,
-      },
-      jobId: `activation-${registered.token.id}`,
-    });
+    const { recipient, token } = await this.saveRegistration(registration);
+    // After the commit. If queueing fails, registering again sends a new link.
+    await this.activationLinks.send(recipient, token);
   }
 
-  private async saveRegistration(registration: Registration): Promise<RegisteredUser> {
+  private async saveRegistration(
+    registration: Registration,
+  ): Promise<{ recipient: ActivationRecipient; token: IssuedEmailToken }> {
     try {
       return await this.dataSource.transaction(async (manager) => {
         const now = new Date();
@@ -73,7 +45,7 @@ export class RegistrationService {
           throw emailTaken();
         }
 
-        let user: Pick<RegisteredUser, 'email' | 'nickname' | 'uiLocale'> & { id: string };
+        let user: ActivationRecipient & { id: string };
         if (existing) {
           const uiLocale = registration.uiLocale ?? existing.uiLocale;
           await this.users.updateRegistration(manager, existing.id, {
@@ -96,13 +68,11 @@ export class RegistrationService {
           });
         }
 
-        const token = await this.emailTokens.issue(
-          manager,
-          user.id,
-          'activation',
-          ACTIVATION_TTL_MS,
-        );
-        return { email: user.email, nickname: user.nickname, uiLocale: user.uiLocale, token };
+        const token = await this.activationLinks.issue(manager, user.id);
+        return {
+          recipient: { email: user.email, nickname: user.nickname, uiLocale: user.uiLocale },
+          token,
+        };
       });
     } catch (error) {
       // Checked by the unique indexes, not before inserting: two concurrent
@@ -116,11 +86,5 @@ export class RegistrationService {
           throw error;
       }
     }
-  }
-
-  private activationLink(token: string): string {
-    const url = new URL(ACTIVATION_PATH, this.config.get('FRONTEND_URL', { infer: true }));
-    url.searchParams.set('token', token);
-    return url.toString();
   }
 }

@@ -3,17 +3,25 @@ import {
   ApiAcceptedResponse,
   ApiBadRequestResponse,
   ApiConflictResponse,
+  ApiNoContentResponse,
+  ApiNotFoundResponse,
   ApiOperation,
   ApiTags,
 } from '@nestjs/swagger';
 
+import { ActivationService } from './activation.service.js';
+import { ActivateDto } from './dto/activate.dto.js';
 import { RegisterDto } from './dto/register.dto.js';
+import { ResendActivationDto } from './dto/resend-activation.dto.js';
 import { RegistrationService } from './registration.service.js';
 
 @ApiTags('auth')
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly registration: RegistrationService) {}
+  constructor(
+    private readonly registration: RegistrationService,
+    private readonly activation: ActivationService,
+  ) {}
 
   @Post('register')
   @HttpCode(HttpStatus.ACCEPTED)
@@ -40,5 +48,39 @@ export class AuthController {
       nickname: body.nickname,
       uiLocale: body.uiLocale,
     });
+  }
+
+  @Post('activate')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({
+    summary: 'Activate an account',
+    description:
+      'Sets the password of the account the activation link belongs to. The link works once. ' +
+      'The user is not signed in: they sign in with the new password.',
+  })
+  @ApiNoContentResponse({ description: 'Account activated.' })
+  @ApiBadRequestResponse({
+    description:
+      'Invalid body or passwords that do not match. errorCode "token_invalid": unknown or ' +
+      'already used link. errorCode "token_expired": the link is older than 24 hours.',
+  })
+  async activate(@Body() body: ActivateDto): Promise<void> {
+    await this.activation.activate(body.token, body.password);
+  }
+
+  @Post('activation/resend')
+  @HttpCode(HttpStatus.ACCEPTED)
+  @ApiOperation({
+    summary: 'Send the activation link again',
+    description: 'Emails a new activation link; the previous one stops working.',
+  })
+  @ApiAcceptedResponse({ description: 'The activation email is queued.' })
+  @ApiBadRequestResponse({ description: 'Invalid body.' })
+  @ApiNotFoundResponse({
+    description: 'errorCode "account_not_found": no account with this email.',
+  })
+  @ApiConflictResponse({ description: 'errorCode "already_activated": the account is active.' })
+  async resendActivation(@Body() body: ResendActivationDto): Promise<void> {
+    await this.activation.resend(body.email);
   }
 }

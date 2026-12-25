@@ -77,4 +77,22 @@ export class UsersRepository {
       },
     );
   }
+
+  /** Locks the row until the transaction ends. */
+  async findByIdForUpdate(manager: EntityManager, id: string): Promise<User | null> {
+    return await manager.getRepository(User).findOne({
+      where: { id },
+      lock: { mode: 'pessimistic_write' },
+    });
+  }
+
+  /** Sets the first password: the account can sign in from now on. */
+  async activate(
+    manager: EntityManager,
+    id: string,
+    passwordHash: string,
+    activatedAt: Date,
+  ): Promise<void> {
+    await manager.getRepository(User).update({ id }, { passwordHash, activatedAt });
+  }
 }
