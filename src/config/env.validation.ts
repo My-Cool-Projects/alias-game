@@ -80,7 +80,7 @@ export class EnvironmentVariables {
   })
   CORS_ORIGINS: string[] = [];
 
-  /** Serves Swagger UI at /docs and the OpenAPI document at /docs-json. Keep false in production. */
+  /** Serves Swagger UI at /api/docs and the OpenAPI document at /api/docs-json. Keep false in production. */
   @Transform(toBoolean)
   @IsBoolean()
   SWAGGER_ENABLED: boolean = false;
