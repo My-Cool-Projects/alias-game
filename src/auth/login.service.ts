@@ -2,12 +2,14 @@ import { PasswordHasher, TokenService } from '@nestjs/authentication';
 import { Injectable } from '@nestjs/common';
 
 import { UsersRepository } from '../users/users.repository.js';
+import { ActiveSessionService } from './active-session.service.js';
 import { accountBlocked, accountNotActivated, invalidCredentials } from './auth.errors.js';
 import type { SignedIn } from './auth.types.js';
 
 /**
  * Sign-in with email and password: an access token, and a refresh token
- * that starts a new refresh-token family (the session).
+ * that starts a new refresh-token family (the session). One session per
+ * account: signing in ends the previous one, on whatever device it was.
  */
 @Injectable()
 export class LoginService {
@@ -15,6 +17,7 @@ export class LoginService {
     private readonly users: UsersRepository,
     private readonly passwords: PasswordHasher,
     private readonly tokens: TokenService,
+    private readonly sessions: ActiveSessionService,
   ) {}
 
   async login(email: string, password: string): Promise<SignedIn> {
@@ -38,9 +41,13 @@ export class LoginService {
       throw accountBlocked();
     }
 
+    // The new sid alone already refuses the old session's tokens (see
+    // ActiveSessionService); revoking its refresh tokens also clears them out.
+    await this.tokens.revokeAll(user.id);
+    const sid = await this.sessions.start(user.id);
     const { accessToken, expiresIn, refreshToken } = await this.tokens.issue(user.id, {
       method: 'password',
-      claims: { amr: ['pwd'] },
+      claims: { amr: ['pwd'], sid },
     });
     return { accessToken, expiresIn, refreshToken };
   }

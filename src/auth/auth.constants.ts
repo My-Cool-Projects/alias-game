@@ -12,6 +12,9 @@ export const AUTH_ERROR_CODES = {
   invalidCredentials: 'INVALID_CREDENTIALS',
   accountNotActivated: 'ACCOUNT_NOT_ACTIVATED',
   accountBlocked: 'ACCOUNT_BLOCKED',
+  refreshTokenInvalid: 'REFRESH_TOKEN_INVALID',
+  sessionReplaced: 'SESSION_REPLACED',
+  sessionEnded: 'SESSION_ENDED',
 } as const;
 
 /** How long an activation link works. */
@@ -28,6 +31,13 @@ export const REFRESH_TOKEN_TTL = '14d';
 export const REFRESH_TOKEN_TTL_MS = 14 * 24 * 60 * 60 * 1000;
 /** A sign-in lasts at most this long, however often it is refreshed. */
 export const REFRESH_FAMILY_TTL = '30d';
+export const REFRESH_FAMILY_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+
+/**
+ * Redis key holding the `sid` of the account's one active session: a new
+ * sign-in overwrites it, sign-out deletes it. Lives as long as a sign-in can.
+ */
+export const SESSION_KEY_PREFIX = 'session:user:';
 
 /**
  * The cookie that carries the refresh token. Path limits it to the auth

@@ -1,9 +1,11 @@
-import { Public } from '@nestjs/authentication';
-import { Body, Controller, HttpCode, HttpStatus, Post, Res } from '@nestjs/common';
+import { CurrentSession, CurrentUser, Public, type JwtClaims } from '@nestjs/authentication';
+import { Body, Controller, HttpCode, HttpStatus, Post, Req, Res } from '@nestjs/common';
 import {
   ApiAcceptedResponse,
   ApiBadRequestResponse,
+  ApiBearerAuth,
   ApiConflictResponse,
+  ApiCookieAuth,
   ApiForbiddenResponse,
   ApiNoContentResponse,
   ApiNotFoundResponse,
@@ -13,9 +15,10 @@ import {
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 
-import type { Response } from 'express';
+import type { CookieOptions, Request, Response } from 'express';
 
-import { ErrorResponseDto } from '../common/index.js';
+import { ErrorResponseDto, readCookie } from '../common/index.js';
+import type { User } from '../users/user.entity.js';
 import { ActivationService } from './activation.service.js';
 import {
   REFRESH_TOKEN_COOKIE,
@@ -29,6 +32,16 @@ import { RegisterDto } from './dto/register.dto.js';
 import { ResendActivationDto } from './dto/resend-activation.dto.js';
 import { LoginService } from './login.service.js';
 import { RegistrationService } from './registration.service.js';
+import { SessionTokensService } from './session-tokens.service.js';
+
+/** The refresh token cookie; `clearCookie()` needs the same attributes to remove it. */
+const REFRESH_COOKIE_OPTIONS: CookieOptions = {
+  httpOnly: true,
+  // Browsers keep Secure cookies from http://localhost too, so this holds in development.
+  secure: true,
+  sameSite: 'strict',
+  path: REFRESH_TOKEN_COOKIE_PATH,
+};
 
 @ApiTags('auth')
 @Controller('auth')
@@ -37,6 +50,7 @@ export class AuthController {
     private readonly registration: RegistrationService,
     private readonly activation: ActivationService,
     private readonly loginService: LoginService,
+    private readonly sessionTokens: SessionTokensService,
   ) {}
 
   @Public()
@@ -158,13 +172,75 @@ export class AuthController {
       body.password,
     );
     response.cookie(REFRESH_TOKEN_COOKIE, refreshToken, {
-      httpOnly: true,
-      // Browsers keep Secure cookies from http://localhost too, so this holds in development.
-      secure: true,
-      sameSite: 'strict',
-      path: REFRESH_TOKEN_COOKIE_PATH,
+      ...REFRESH_COOKIE_OPTIONS,
       maxAge: REFRESH_TOKEN_TTL_MS,
     });
     return { accessToken, expiresIn };
+  }
+
+  // Public: the access token has usually expired by now; the cookie is the credential.
+  @Public()
+  @Post('refresh')
+  @HttpCode(HttpStatus.OK)
+  @ApiCookieAuth(REFRESH_TOKEN_COOKIE)
+  @ApiOperation({
+    summary: 'Renew the access token',
+    description:
+      'Spends the refresh token from the `refreshToken` cookie: returns a new access token ' +
+      'and sets a new refresh token cookie; the old one stops working. A refresh token sent ' +
+      'twice ends the session (it was copied), and the user signs in again. Call it once at ' +
+      'a time: two parallel refreshes count as a reuse.',
+  })
+  @ApiOkResponse({ type: AccessTokenDto, description: 'Renewed; the new cookie is set.' })
+  @ApiUnauthorizedResponse({
+    type: ErrorResponseDto,
+    description:
+      'code REFRESH_TOKEN_INVALID: no cookie, or an unknown, expired, reused or revoked ' +
+      'token. code SESSION_REPLACED: the account signed in on another device. ' +
+      'code SESSION_ENDED: the session was signed out. The client signs in again.',
+  })
+  @ApiForbiddenResponse({
+    type: ErrorResponseDto,
+    description: 'code ACCOUNT_BLOCKED: the account was blocked.',
+  })
+  async refresh(
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<AccessTokenDto> {
+    const { accessToken, expiresIn, refreshToken } = await this.sessionTokens.refresh(
+      readCookie(request.headers.cookie, REFRESH_TOKEN_COOKIE),
+    );
+    response.cookie(REFRESH_TOKEN_COOKIE, refreshToken, {
+      ...REFRESH_COOKIE_OPTIONS,
+      maxAge: REFRESH_TOKEN_TTL_MS,
+    });
+    return { accessToken, expiresIn };
+  }
+
+  @Post('logout')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'Sign out',
+    description:
+      'Ends the session: its access and refresh tokens stop working at once, and the ' +
+      'refresh token cookie is removed. Needs a valid access token: with an expired one, ' +
+      'refresh first.',
+  })
+  @ApiNoContentResponse({ description: 'Signed out.' })
+  @ApiUnauthorizedResponse({
+    type: ErrorResponseDto,
+    description:
+      'code MISSING_CREDENTIALS, UNAUTHORIZED, SESSION_REPLACED or SESSION_ENDED: the ' +
+      'session is over already.',
+  })
+  async logout(
+    @CurrentUser() user: User,
+    @CurrentSession() claims: JwtClaims,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<void> {
+    // The guard let the token through, so its sid is the active session's.
+    await this.sessionTokens.logout(user.id, claims.sid as string);
+    response.clearCookie(REFRESH_TOKEN_COOKIE, REFRESH_COOKIE_OPTIONS);
   }
 }
