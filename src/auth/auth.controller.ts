@@ -27,10 +27,13 @@ import {
 } from './auth.constants.js';
 import { AccessTokenDto } from './dto/access-token.dto.js';
 import { ActivateDto } from './dto/activate.dto.js';
+import { ForgotPasswordDto } from './dto/forgot-password.dto.js';
 import { LoginDto } from './dto/login.dto.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { ResendActivationDto } from './dto/resend-activation.dto.js';
+import { ResetPasswordDto } from './dto/reset-password.dto.js';
 import { LoginService } from './login.service.js';
+import { PasswordResetService } from './password-reset.service.js';
 import { RegistrationService } from './registration.service.js';
 import { SessionTokensService } from './session-tokens.service.js';
 
@@ -51,6 +54,7 @@ export class AuthController {
     private readonly activation: ActivationService,
     private readonly loginService: LoginService,
     private readonly sessionTokens: SessionTokensService,
+    private readonly passwordReset: PasswordResetService,
   ) {}
 
   @Public()
@@ -242,5 +246,60 @@ export class AuthController {
     // The guard let the token through, so its sid is the active session's.
     await this.sessionTokens.logout(user.id, claims.sid as string);
     response.clearCookie(REFRESH_TOKEN_COOKIE, REFRESH_COOKIE_OPTIONS);
+  }
+
+  @Public()
+  @Post('password/forgot')
+  @HttpCode(HttpStatus.ACCEPTED)
+  @ApiOperation({
+    summary: 'Ask for a password reset link',
+    description:
+      'Emails a link (valid 1 hour, single use) to FRONTEND_URL/reset?token=...; the previous ' +
+      'link stops working. An account that is not activated yet gets a new activation link ' +
+      'instead, since it has no password to reset.',
+  })
+  @ApiAcceptedResponse({ description: 'The email is queued.' })
+  @ApiBadRequestResponse({
+    type: ErrorResponseDto,
+    description:
+      'Invalid body: code VALIDATION_FAILED; `details` lists `{ field, code }`, ' +
+      'with codes such as INVALID_EMAIL.',
+  })
+  @ApiNotFoundResponse({
+    type: ErrorResponseDto,
+    description: 'code ACCOUNT_NOT_FOUND: no account with this email.',
+  })
+  @ApiForbiddenResponse({
+    type: ErrorResponseDto,
+    description: 'code ACCOUNT_BLOCKED: the account is blocked; no email is sent.',
+  })
+  async forgotPassword(@Body() body: ForgotPasswordDto): Promise<void> {
+    await this.passwordReset.requestReset(body.email);
+  }
+
+  @Public()
+  @Post('password/reset')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({
+    summary: 'Set a new password',
+    description:
+      'Sets the password of the account the reset link belongs to. The link works once. ' +
+      'Signs the account out on every device; the user is not signed in: they sign in with ' +
+      'the new password.',
+  })
+  @ApiNoContentResponse({ description: 'Password changed; every session ended.' })
+  @ApiBadRequestResponse({
+    type: ErrorResponseDto,
+    description:
+      'Invalid body: code VALIDATION_FAILED; `details` lists `{ field, code }`, with codes ' +
+      'such as MIN_STRING_LENGTH_8, PASSWORDS_DO_NOT_MATCH. code TOKEN_INVALID: unknown or ' +
+      'already used link. code TOKEN_EXPIRED: the link is older than 1 hour.',
+  })
+  @ApiForbiddenResponse({
+    type: ErrorResponseDto,
+    description: 'code ACCOUNT_BLOCKED: the account was blocked after the link was sent.',
+  })
+  async resetPassword(@Body() body: ResetPasswordDto): Promise<void> {
+    await this.passwordReset.resetPassword(body.token, body.password);
   }
 }

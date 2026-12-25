@@ -81,4 +81,9 @@ export class UsersRepository {
   ): Promise<void> {
     await manager.getRepository(User).update({ id }, { passwordHash, activatedAt });
   }
+
+  /** Replaces the password of an activated account. */
+  async setPassword(manager: EntityManager, id: string, passwordHash: string): Promise<void> {
+    await manager.getRepository(User).update({ id }, { passwordHash });
+  }
 }
