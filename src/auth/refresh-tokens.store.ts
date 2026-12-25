@@ -1,4 +1,8 @@
-import type { RefreshTokenRecord, RefreshTokenStore } from '@nestjs/authentication';
+import {
+  AuthenticationStorage,
+  type RefreshTokenRecord,
+  type RefreshTokenStore,
+} from '@nestjs/authentication';
 import { Injectable } from '@nestjs/common';
 
 import { DataSource, IsNull, LessThanOrEqual, Not } from 'typeorm';
@@ -11,11 +15,18 @@ import { RefreshToken } from './refresh-token.entity.js';
  * refresh_token_families (one per sign-in, the session) and refresh_tokens
  * (one per rotation). The rules are those of RefreshTokenStore; the
  * package's authenticationStoreContract() checks them in
- * test/refresh-tokens-store.e2e-spec.ts.
+ * test/refresh-tokens-store.e2e-spec.ts. Registers itself as TokenService's
+ * store: without one, the package keeps refresh tokens in memory (and refuses
+ * to start in production).
  */
 @Injectable()
 export class RefreshTokensStore implements RefreshTokenStore {
-  constructor(private readonly dataSource: DataSource) {}
+  constructor(
+    private readonly dataSource: DataSource,
+    storage: AuthenticationStorage,
+  ) {
+    storage.registerSource({ refreshTokens: this });
+  }
 
   async getRefreshToken(id: string): Promise<RefreshTokenRecord | undefined> {
     const token = await this.dataSource.getRepository(RefreshToken).findOne({

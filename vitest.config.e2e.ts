@@ -12,7 +12,12 @@ export default defineConfig({
     setupFiles: ['reflect-metadata', './test/setup/containers.env.ts'],
     // Read by ConfigModule when AppModule is imported, before any test code runs.
     // LOG_LEVEL: request logs would bury the test report.
-    env: { CORS_ORIGINS: 'http://localhost:5173', LOG_LEVEL: 'silent' },
+    env: {
+      CORS_ORIGINS: 'http://localhost:5173',
+      LOG_LEVEL: 'silent',
+      // A test-only key; real ones come from the environment.
+      ACCESS_TOKEN_SECRET: 'e2e-access-token-secret-0123456789abcdef',
+    },
     include: ['**/*.e2e-spec.ts'],
     // One file at a time: every file starts the whole app, and the apps share the
     // containers. In parallel, one app's queue workers take another file's jobs.
