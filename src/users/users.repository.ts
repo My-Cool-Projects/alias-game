@@ -5,7 +5,7 @@ import { EntityManager, Repository } from 'typeorm';
 
 import { normalizeEmail, normalizeNickname } from '../common/index.js';
 import { User } from './user.entity.js';
-import type { NewUser, RegistrationChanges } from './user.types.js';
+import type { NewUser, ProfileChanges, RegistrationChanges } from './user.types.js';
 
 /**
  * Queries on the users table. Other modules use this instead of the TypeORM
@@ -85,5 +85,22 @@ export class UsersRepository {
   /** Replaces the password of an activated account. */
   async setPassword(manager: EntityManager, id: string, passwordHash: string): Promise<void> {
     await manager.getRepository(User).update({ id }, { passwordHash });
+  }
+
+  /**
+   * Changes the user's own profile fields. A nickname taken by another account
+   * fails with a unique violation (usersNicknameNormUq).
+   */
+  async updateProfile(id: string, changes: ProfileChanges): Promise<void> {
+    await this.users.update(
+      { id },
+      {
+        ...(changes.nickname !== undefined && {
+          nickname: changes.nickname,
+          nicknameNorm: normalizeNickname(changes.nickname),
+        }),
+        ...(changes.uiLocale !== undefined && { uiLocale: changes.uiLocale }),
+      },
+    );
   }
 }

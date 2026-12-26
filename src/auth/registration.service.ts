@@ -3,10 +3,11 @@ import { Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
 import { DEFAULT_LOCALE, uniqueViolationConstraint } from '../common/index.js';
+import { nicknameTaken } from '../users/user.errors.js';
 import type { UserMailRecipient } from '../users/user.types.js';
 import { UsersRepository } from '../users/users.repository.js';
 import { ActivationLinksService } from './activation-links.service.js';
-import { emailTaken, nicknameTaken } from './auth.errors.js';
+import { emailTaken } from './auth.errors.js';
 import type { IssuedEmailToken, Registration } from './auth.types.js';
 
 /**

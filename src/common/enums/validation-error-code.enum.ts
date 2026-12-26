@@ -11,6 +11,8 @@ export enum ValidationErrorCode {
   INVALID_VALUE = 'INVALID_VALUE',
   /** A field the endpoint does not accept, e.g. `role` at registration. */
   PROPERTY_NOT_ALLOWED = 'PROPERTY_NOT_ALLOWED',
+  /** A PATCH body without any field to change (`field` is ''). */
+  NOTHING_TO_UPDATE = 'NOTHING_TO_UPDATE',
 
   MUST_BE_STRING = 'MUST_BE_STRING',
   MUST_BE_BOOLEAN = 'MUST_BE_BOOLEAN',

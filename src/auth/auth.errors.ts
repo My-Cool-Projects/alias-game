@@ -16,11 +16,6 @@ export const emailTaken = () =>
     errorCode: AUTH_ERROR_CODES.emailTaken,
   });
 
-export const nicknameTaken = () =>
-  new ConflictException('Nickname is already taken', {
-    errorCode: AUTH_ERROR_CODES.nicknameTaken,
-  });
-
 /** An unknown or already used link. */
 export const tokenInvalid = () =>
   new BadRequestException('The link is invalid or has already been used', {
