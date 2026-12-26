@@ -28,8 +28,17 @@ export function validationExceptionFactory(errors: ValidationError[]): BadReques
       items.set(`${field}\n${code}`, { field, code });
     }
   }
+  return validationFailed([...items.values()]);
+}
+
+/**
+ * A VALIDATION_FAILED 400 for a rule that a DTO cannot express, in the same
+ * shape as ValidationPipe's, e.g. "at least one field" on a PATCH body
+ * (`field` is '' for the body as a whole).
+ */
+export function validationFailed(details: FieldValidationError[]): BadRequestException {
   return new BadRequestException(
-    { message: VALIDATION_FAILED_MESSAGE, details: [...items.values()] },
+    { message: VALIDATION_FAILED_MESSAGE, details },
     { errorCode: ErrorCode.VALIDATION_FAILED },
   );
 }

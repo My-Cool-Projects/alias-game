@@ -25,3 +25,9 @@ export interface UserMailRecipient {
   nickname: string;
   uiLocale: Locale;
 }
+
+/** What a profile update changes; a field left out stays as it is. */
+export interface ProfileChanges {
+  nickname?: string;
+  uiLocale?: Locale;
+}
