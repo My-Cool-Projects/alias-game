@@ -14,6 +14,7 @@ export const AUTH_ERROR_CODES = {
   refreshTokenInvalid: 'REFRESH_TOKEN_INVALID',
   sessionReplaced: 'SESSION_REPLACED',
   sessionEnded: 'SESSION_ENDED',
+  invalidCurrentPassword: 'INVALID_CURRENT_PASSWORD',
 } as const;
 
 /** How long an activation link works. */

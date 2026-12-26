@@ -49,6 +49,15 @@ export const accountNotActivated = () =>
 export const accountBlocked = () =>
   new ForbiddenException('The account is blocked', { errorCode: AUTH_ERROR_CODES.accountBlocked });
 
+/**
+ * The current password given to change it is wrong. A 400, not a 401: the
+ * session is fine, and a 401 would make the client refresh and retry.
+ */
+export const invalidCurrentPassword = () =>
+  new BadRequestException('The current password is wrong', {
+    errorCode: AUTH_ERROR_CODES.invalidCurrentPassword,
+  });
+
 /** No refresh token cookie, or one that is unknown, expired, already used or revoked. */
 export const refreshTokenInvalid = () =>
   new UnauthorizedException('The refresh token is invalid or expired', {
