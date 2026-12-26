@@ -2,6 +2,7 @@ import type { JwtClaims } from '@nestjs/authentication';
 
 import type { Locale } from '../common/index.js';
 import type { User } from '../users/user.entity.js';
+import type { UserMailRecipient } from '../users/user.types.js';
 import type { AUTH_ERROR_CODES, EMAIL_TOKEN_PURPOSES } from './auth.constants.js';
 
 /** What a link sent by email does. */
@@ -18,6 +19,13 @@ export interface IssuedEmailToken {
   expiresAt: Date;
 }
 
+/** A link issued in a transaction, to email after the commit. */
+export interface EmailLinkToSend {
+  purpose: EmailTokenPurpose;
+  recipient: UserMailRecipient;
+  token: IssuedEmailToken;
+}
+
 /** What RegistrationService.register() takes. */
 export interface Registration {
   email: string;
@@ -32,6 +40,15 @@ export interface ActivationMailData {
   nickname: string;
   /** How long the link works, in hours. */
   validHours: number;
+}
+
+/** Data of the password reset email. */
+export interface PasswordResetMailData {
+  /** Frontend page that sets the new password; carries the one-time token. */
+  link: string;
+  nickname: string;
+  /** How long the link works, in minutes. */
+  validMinutes: number;
 }
 
 /** What a sign-in returns to the route: the refresh token goes into a cookie, not the body. */

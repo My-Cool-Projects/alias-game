@@ -24,6 +24,13 @@ export const ACTIVATION_TTL_MS = ACTIVATION_TTL_HOURS * 60 * 60 * 1000;
 /** Frontend page that activates an account: FRONTEND_URL/activate?token=... */
 export const ACTIVATION_PATH = '/activate';
 
+/** How long a password reset link works: shorter than activation, it opens a live account. */
+export const PASSWORD_RESET_TTL_MINUTES = 60;
+export const PASSWORD_RESET_TTL_MS = PASSWORD_RESET_TTL_MINUTES * 60 * 1000;
+
+/** Frontend page that sets a new password: FRONTEND_URL/reset?token=... */
+export const PASSWORD_RESET_PATH = '/reset';
+
 /** Lifetime of an access token: a blocked user or a revoked session keeps it until then. */
 export const ACCESS_TOKEN_TTL = '15m';
 /** Lifetime of one refresh token; each refresh issues a new one. */

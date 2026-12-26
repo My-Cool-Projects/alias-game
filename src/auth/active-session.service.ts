@@ -51,6 +51,11 @@ export class ActiveSessionService {
   async end(userId: string, sid: string): Promise<void> {
     await this.redis.eval(DELETE_IF_EQUAL, 1, key(userId), sid);
   }
+
+  /** Ends the account's session, whichever it is (a password reset, a block). */
+  async endAll(userId: string): Promise<void> {
+    await this.redis.del(key(userId));
+  }
 }
 
 function key(userId: string): string {

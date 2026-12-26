@@ -15,6 +15,8 @@ import { AuthController } from './auth.controller.js';
 import { EmailToken } from './email-token.entity.js';
 import { EmailTokensRepository } from './email-tokens.repository.js';
 import { LoginService } from './login.service.js';
+import { PasswordResetLinksService } from './password-reset-links.service.js';
+import { PasswordResetService } from './password-reset.service.js';
 import { RefreshTokenFamily } from './refresh-token-family.entity.js';
 import { RefreshToken } from './refresh-token.entity.js';
 import { RefreshTokensStore } from './refresh-tokens.store.js';
@@ -48,6 +50,8 @@ import { SessionTokensService } from './session-tokens.service.js';
     EmailTokensRepository,
     LoginService,
     SessionTokensService,
+    PasswordResetService,
+    PasswordResetLinksService,
     ActiveSessionService,
     AccessTokenAuth,
     RefreshTokensStore,

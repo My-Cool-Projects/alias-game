@@ -5,8 +5,8 @@ import { DataSource } from 'typeorm';
 
 import { UsersRepository } from '../users/users.repository.js';
 import { ActivationLinksService } from './activation-links.service.js';
-import { accountNotFound, alreadyActivated, tokenExpired, tokenInvalid } from './auth.errors.js';
-import type { EmailToken } from './email-token.entity.js';
+import { accountNotFound, alreadyActivated, tokenInvalid } from './auth.errors.js';
+import { assertUsable } from './email-token.rules.js';
 import { EmailTokensRepository } from './email-tokens.repository.js';
 
 /**
@@ -63,15 +63,5 @@ export class ActivationService {
       };
     });
     await this.activationLinks.send(recipient, token);
-  }
-}
-
-/** A link works once, until it expires. */
-function assertUsable(token: EmailToken | null, now: Date): asserts token is EmailToken {
-  if (!token || token.usedAt) {
-    throw tokenInvalid();
-  }
-  if (token.expiresAt <= now) {
-    throw tokenExpired();
   }
 }

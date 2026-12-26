@@ -6,7 +6,7 @@ import { MatchesProperty, ValidationErrorCode } from '../../common/index.js';
 import { IsPassword } from '../../users/user.validation.js';
 
 export class ActivateDto {
-  /** The `token` query parameter of the activation link. */
+  /** The `token` query parameter of the link from the email. */
   @ApiProperty({ maxLength: 100, example: 'q3J0b2tlbi1mcm9tLXRoZS1lbWFpbC1saW5rLTQzY2g' })
   @IsString({ message: ValidationErrorCode.MUST_BE_STRING })
   @IsNotEmpty({ message: ValidationErrorCode.MUST_NOT_BE_EMPTY })
