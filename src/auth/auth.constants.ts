@@ -4,7 +4,6 @@ export const EMAIL_TOKEN_PURPOSES = ['activation', 'passwordReset'] as const;
 /** Values of `code` in auth error bodies (see auth.errors.ts). */
 export const AUTH_ERROR_CODES = {
   emailTaken: 'EMAIL_TAKEN',
-  nicknameTaken: 'NICKNAME_TAKEN',
   tokenInvalid: 'TOKEN_INVALID',
   tokenExpired: 'TOKEN_EXPIRED',
   accountNotFound: 'ACCOUNT_NOT_FOUND',

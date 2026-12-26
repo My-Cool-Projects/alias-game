@@ -15,3 +15,8 @@ export const NICKNAME_PATTERN = /^[A-Za-zА-Яа-яЁёІіЇїЄєҐґ0-9_-]+$/
 /** Long enough for passphrases and password managers; the hash size does not depend on it. */
 export const PASSWORD_MIN_LENGTH = 8;
 export const PASSWORD_MAX_LENGTH = 128;
+
+/** Values of `code` in user error bodies (see user.errors.ts). */
+export const USER_ERROR_CODES = {
+  nicknameTaken: 'NICKNAME_TAKEN',
+} as const;
